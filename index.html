@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRUMA Tostadores | Café de origen único para hogares y empresas</title>
+<meta name="description" content="BRUMA: café de especialidad de una sola finca, tostado cada semana para hogares, cafeterías y oficinas. Marca ficticia para una demo de GSAP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* Sin `transition` ni `@keyframes`: todo el movimiento es GSAP. */
+:root{
+  --bg:#f7f5f0; --white:#ffffff; --soft:#efece4; --tint:#e8efe9;
+  --ink:#16201b; --text:#3d4642; --muted:#6b736f;
+  --green:#1f4d36; --green2:#163a29; --copper:#b5652d;
+  --border:#e1ddd3;
+  --radius:12px;
+  --shadow:0 10px 30px rgba(22,32,27,.10),0 2px 6px rgba(22,32,27,.06);
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:"Archivo",system-ui,sans-serif;
+  --wrap:min(1240px,90vw);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden;font-variation-settings:"wdth" 100}
+::selection{background:var(--green);color:#fff}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+svg,img{display:block}
+img{width:100%;height:100%;object-fit:cover}
+.wrap{width:var(--wrap);margin-inline:auto}
+h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--copper)}
+.h2{font-size:clamp(32px,3.6vw,52px);margin:14px 0 18px}
+.lead{font-size:19px;color:var(--text);max-width:560px}
+.line-mask{overflow:hidden}
+
+/* ---------- Barra superior ---------- */
+.topbar{background:var(--green2);color:#dfe8e2;font-size:13px}
+.topbar .wrap{display:flex;justify-content:space-between;gap:20px;padding:9px 0}
+.topbar strong{color:#fff;font-weight:600}
+@media (max-width:760px){.topbar .hide-sm{display:none}}
+
+/* ---------- Header ---------- */
+.head{position:sticky;top:0;z-index:50;background:rgba(247,245,240,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.head .wrap{display:flex;align-items:center;gap:40px;padding:16px 0}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+.logo svg{width:26px;color:var(--green)}
+.menu{display:flex;gap:32px;font-size:15px;font-weight:500;color:var(--text);margin-right:auto}
+.roll{display:inline-block;position:relative;overflow:hidden;vertical-align:top;line-height:1.4}
+.roll__b{position:absolute;left:0;top:100%;color:var(--green)}
+.head__actions{display:flex;align-items:center;gap:14px}
+.cart{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border);border-radius:50%;background:var(--white)}
+.cart svg{width:20px;color:var(--ink)}
+.cart__count{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--copper);color:#fff;font-size:11px;font-weight:700;overflow:hidden}
+.cart__count span,.qty__val span{position:absolute;inset:0;display:grid;place-items:center}
+@media (max-width:860px){.menu{display:none}.head .wrap{justify-content:space-between}}
+
+/* ---------- Botones ---------- */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;border-radius:8px;background:var(--green);color:#fff;font-weight:600;font-size:15px;border:1px solid var(--green)}
+.btn > span{position:relative;z-index:1}
+.btn__fill{position:absolute;inset:0;background:var(--green2);transform:scaleY(0);z-index:0}
+.btn--ghost{background:var(--white);color:var(--ink);border-color:var(--border)}
+.btn--ghost .btn__fill{background:var(--soft)}
+.btn--sm{padding:10px 18px;font-size:14px}
+
+/* ---------- Hero ---------- */
+.hero{padding:48px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.08fr;gap:64px;align-items:center}
+.hero h1{font-size:clamp(38px,4.2vw,62px);margin:18px 0 18px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.typed{color:var(--ink);font-weight:600;border-bottom:2px solid var(--copper)}
+.caret{color:var(--copper);font-weight:300}
+.hero__ctas{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 34px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);padding-top:26px;gap:24px}
+.stat strong{display:block;font-size:36px;font-weight:650;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:14px;color:var(--muted)}
+
+.mosaic{position:relative;display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:1.25fr 1fr 1fr;gap:14px;height:min(600px,66vh);min-height:460px}
+.tile{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--soft)}
+.tile img{position:absolute;inset:0}
+.tile--a{grid-column:1;grid-row:1 / 3}
+.tile--b{grid-column:2;grid-row:1}
+.tile--c{grid-column:2;grid-row:2 / 4}
+.tile--d{grid-column:1;grid-row:3}
+.tile--a figcaption{top:12px;bottom:auto !important}
+.tile figcaption{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);color:var(--ink);font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px}
+.float{position:absolute;z-index:3;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+.float--roast{left:-34px;bottom:46px;width:250px}
+.float--roast small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.float--roast strong{display:block;font-size:20px;color:var(--ink);margin:2px 0 10px}
+.bar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--green);transform-origin:left;transform:scaleX(.72)}
+.float--roast p{font-size:13px;color:var(--muted);margin-top:8px}
+.float--score{right:-22px;top:34px;display:flex;align-items:center;gap:12px}
+.float--score b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--copper);color:#fff;font-size:17px}
+.float--score span{font-size:13px;line-height:1.3;color:var(--muted)}
+.float--score span strong{display:block;color:var(--ink);font-size:15px}
+@media (max-width:980px){
+  .hero .wrap{grid-template-columns:1fr}
+  .float--roast{left:12px}.float--score{right:12px}
+}
+
+/* ---------- Clientes ---------- */
+.clients{border-block:1px solid var(--border);background:var(--white);padding:26px 0;overflow:hidden}
+.clients p{text-align:center;font-size:14px;color:var(--muted);margin-bottom:16px}
+.clients__row{display:flex;width:max-content;align-items:center}
+.clients__row span{padding:0 44px;font-size:24px;color:#8b928e;white-space:nowrap;line-height:1}
+
+/* ---------- Finca ---------- */
+.section{padding:110px 0}
+.finca .wrap{display:grid;grid-template-columns:1.4fr 1fr;gap:72px;align-items:start}
+.finca__text{font-size:clamp(22px,2.2vw,30px);line-height:1.4;color:var(--ink);font-weight:450;letter-spacing:-.01em}
+.facts{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:8px 24px}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--border);font-size:15px}
+.facts div:last-child{border-bottom:0}
+.facts dt{color:var(--muted)}
+.facts dd{color:var(--ink);font-weight:600}
+
+.mist{padding-bottom:110px}
+.mist__frame{position:relative;height:72vh;min-height:420px;overflow:hidden;border-radius:16px;background:#3b4240}
+.mist__frame img{width:105%;max-width:none}
+.mist__frame::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(10,20,15,.65))}
+.mist__text{position:absolute;left:48px;bottom:44px;right:48px;z-index:1;color:#fff;max-width:720px}
+.mist__text h3{color:#fff;font-size:clamp(30px,3.6vw,54px)}
+.mist__text p{color:rgba(255,255,255,.85);margin-top:10px;max-width:520px}
+
+.topo-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:28px}
+.topo{width:100%;height:auto}
+.topo .c{fill:none;stroke:#9aa49e;stroke-width:1;opacity:.6;vector-effect:non-scaling-stroke}
+.topo .c--index{stroke:var(--green);stroke-width:1.6;opacity:1}
+.topo text{font-family:var(--mono);font-size:13px;letter-spacing:1px;fill:var(--green)}
+.topo-legend{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--muted)}
+
+/* ---------- Proceso ---------- */
+.process{background:var(--white);border-block:1px solid var(--border)}
+.section__head{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:48px}
+.section__head p{max-width:420px;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.shot__frame{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:var(--radius);background:var(--soft)}
+.shot__frame img{position:absolute;left:0;top:-10%;height:120%}
+.shot__num{position:absolute;left:14px;top:14px;z-index:1;width:34px;height:34px;border-radius:50%;background:var(--white);color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+.shot h3{font-size:20px;margin:18px 0 6px}
+.shot p{font-size:15px;color:var(--muted)}
+@media (max-width:900px){.gallery{grid-template-columns:1fr 1fr}.finca .wrap{grid-template-columns:1fr}}
+
+/* ---------- Tienda ---------- */
+.shop__grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+.shop__stage{position:relative;border-radius:16px;background:#2f5d46;color:#fff;min-height:600px;display:grid;place-items:center;overflow:hidden}
+.stage__top,.stage__bottom{position:absolute;left:26px;right:26px;display:flex;justify-content:space-between;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.stage__top{top:22px}.stage__bottom{bottom:22px}
+.shop__tilt{transform-style:preserve-3d}
+.shop__bag{width:min(360px,66%);margin:0 auto}
+.shop__bag svg{width:100%;height:auto}
+.shadow{width:62%;height:18px;margin:-6px auto 0;border-radius:50%;background:rgba(0,0,0,.3);filter:blur(7px)}
+
+.order{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:34px;display:flex;flex-direction:column;gap:26px}
+.field__label{display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.roast__track{position:relative;height:28px}
+.roast__track::before{content:"";position:absolute;left:14px;right:14px;top:12px;height:4px;border-radius:4px;background:var(--soft)}
+.roast__fill{position:absolute;left:14px;right:14px;top:12px;height:4px;border-radius:4px;background:var(--green);transform-origin:left;transform:scaleX(0)}
+.roast__handle{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--white);border:2px solid var(--green);box-shadow:var(--shadow);cursor:grab;touch-action:none;z-index:2}
+.roast__handle:focus-visible{outline:3px solid rgba(31,77,54,.3);outline-offset:3px}
+.roast__stops{position:relative;height:24px;margin-top:10px}
+.roast__stops button{position:absolute;top:0;font-size:14px;font-weight:500;color:var(--muted)}
+.roast__stops button:nth-child(1){left:0}
+.roast__stops button:nth-child(2){left:50%;transform:translateX(-50%)}
+.roast__stops button:nth-child(3){right:0}
+.roast__stops button.is-on{color:var(--green);font-weight:700}
+
+.order__coffee{border-block:1px solid var(--border);padding:22px 0}
+.order__name{font-size:40px}
+.order__desc{margin:6px 0 14px;color:var(--muted);max-width:420px}
+.order__notes{display:flex;gap:8px;flex-wrap:wrap;list-style:none}
+.order__notes li{font-size:13px;font-weight:500;background:var(--tint);color:var(--green);border-radius:6px;padding:4px 10px}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:10px;padding:4px}
+.seg button{position:relative;padding:10px 6px;font-size:14px;font-weight:600;border-radius:8px;color:var(--text)}
+.seg button > span{position:relative;z-index:1}
+.seg__ind{position:absolute;inset:0;background:var(--white);border-radius:8px;box-shadow:0 1px 4px rgba(22,32,27,.12);z-index:0;pointer-events:none}
+
+.order__foot{display:flex;justify-content:space-between;align-items:end;gap:20px}
+.qty{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px}
+.qty button{position:relative;width:44px;height:44px}
+.qty button::before,.qty button.plus::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--ink)}
+.qty button.plus::after{transform:rotate(90deg)}
+.qty__val{position:relative;width:40px;height:44px;overflow:hidden;font-weight:600;border-inline:1px solid var(--border)}
+.total{text-align:right}
+.total small{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.price{display:flex;align-items:flex-start;justify-content:flex-end;font-family:var(--mono);font-size:46px;line-height:1;color:var(--ink);margin-top:6px}
+.odo{display:inline-flex}
+.odo__col{display:block;width:.6em;height:1em;overflow:hidden}
+.odo__strip{display:flex;flex-direction:column}
+.odo__strip span{display:block;height:1em;text-align:center}
+.add{width:100%;padding:18px;font-size:16px}
+@media (max-width:900px){.shop__grid{grid-template-columns:1fr}.shop__stage{min-height:440px}.order{padding:22px}}
+
+/* ---------- Productores ---------- */
+.rows{list-style:none;background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.row{position:relative;display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr 90px;gap:20px;align-items:center;padding:22px 28px;border-top:1px solid var(--border);cursor:default}
+.row:first-child{border-top:0}
+.row > *{position:relative;z-index:1}
+.row__fill{position:absolute !important;inset:0;background:var(--tint);transform:scaleY(0);z-index:0 !important}
+.row__name{font-size:20px;font-weight:650;color:var(--ink)}
+.row__more{justify-self:end;font-size:14px;font-weight:600;color:var(--green);opacity:0}
+.peek{position:fixed;left:0;top:0;width:260px;aspect-ratio:4/3;overflow:hidden;pointer-events:none;z-index:120;visibility:hidden;border-radius:10px;box-shadow:var(--shadow)}
+.peek img{position:absolute;inset:0}
+@media (max-width:760px){.row{grid-template-columns:1fr 1fr}.row__more,.row .hide-sm{display:none}}
+
+/* ---------- FAQ ---------- */
+.faq .wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:72px}
+.acc__item{border-bottom:1px solid var(--border)}
+.acc__q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;text-align:left;padding:22px 0;font-size:19px;font-weight:600;color:var(--ink)}
+.acc__icon{--c:#1f4d36;position:relative;flex:none;width:32px;height:32px;border-radius:50%;background:var(--tint)}
+.acc__icon::before,.acc__icon::after{content:"";position:absolute;left:10px;top:15px;width:12px;height:2px;background:var(--c)}
+.acc__icon::after{transform:rotate(90deg)}
+.acc__a{height:0;overflow:hidden}
+.acc__a p{padding:0 60px 24px 0;max-width:620px;color:var(--muted)}
+@media (max-width:860px){.faq .wrap{grid-template-columns:1fr;gap:20px}}
+
+/* ---------- CTA + Footer ---------- */
+.cta-band{background:var(--green);color:#fff;border-radius:20px;padding:56px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;margin-bottom:110px;overflow:hidden;position:relative}
+.cta-band h2{color:#fff;font-size:clamp(28px,3vw,42px)}
+.cta-band p{color:rgba(255,255,255,.8);margin-top:10px}
+.news__row{display:flex;gap:8px;background:#fff;border-radius:10px;padding:6px}
+.news__row input{flex:1;min-width:0;border:0;outline:0;padding:0 12px;font-size:16px;color:var(--ink);background:none}
+.news__check{width:16px;height:16px}
+.news__check path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.news__msg{margin-top:10px;min-height:1.5em;font-size:14px;color:rgba(255,255,255,.85)}
+@media (max-width:860px){.cta-band{grid-template-columns:1fr;padding:32px}}
+
+.foot{background:var(--green2);color:#c9d6ce;padding:72px 0 28px;font-size:15px}
+.foot__grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,.12)}
+.foot .logo{color:#fff;margin-bottom:14px}
+.foot .logo svg{color:#9cc5ad}
+.foot h4{color:#fff;font-size:14px;margin-bottom:14px;font-weight:600}
+.foot ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.foot__base{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:22px;font-size:13px;color:#8fa79a}
+.foot__base a{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:860px){.foot__grid{grid-template-columns:1fr 1fr}}
+
+/* ---------- Capas flotantes ---------- */
+.cursor{position:fixed;left:0;top:0;z-index:200;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:5px 9px;visibility:hidden}
+.fly{position:fixed;z-index:150;width:34px;pointer-events:none}
+.toast{position:fixed;right:24px;bottom:78px;z-index:160;width:min(320px,86vw);background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px 18px;font-size:14px;visibility:hidden}
+.toast__head{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--border);font-weight:700;color:var(--ink)}
+.toast__head span:last-child{font-weight:400;color:var(--muted);font-size:12px}
+.anno-toggle{position:fixed;right:18px;bottom:18px;z-index:170;background:var(--white);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow);padding:9px 14px;font-size:13px;font-weight:600;color:var(--ink)}
+[data-gsap]{position:relative}
+.anno{position:absolute;left:8px;top:8px;z-index:40;background:var(--copper);color:#fff;font:500 11px/1.3 var(--mono);padding:4px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;visibility:hidden;text-transform:none;letter-spacing:0}
+body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
+</style>
+</head>
+<body>
+<div class="cursor" aria-hidden="true"></div>
+<div class="peek" aria-hidden="true"><img alt=""></div>
+
+<div class="topbar">
+  <div class="wrap">
+    <span>Tueste <strong data-scramble>Nº 148</strong> disponible. Envío gratis en pedidos desde $40.</span>
+    <span class="hide-sm">Atención a empresas: lunes a viernes, 8:00 a 17:00</span>
+  </div>
+</div>
+
+<header class="head">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="BRUMA, inicio">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="11" ry="14.5" fill="currentColor"/><path d="M16 3.5c-5 7-5 18 0 25" stroke="#f7f5f0" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+      BRUMA
+    </a>
+    <nav class="menu" data-gsap="SplitText y stagger en hover">
+      <a class="roll" href="#finca">Origen</a>
+      <a class="roll" href="#proceso">Proceso</a>
+      <a class="roll" href="#tienda">Tienda</a>
+      <a class="roll" href="#productores">Productores</a>
+      <a class="roll" href="#preguntas">Preguntas</a>
+    </nav>
+    <div class="head__actions">
+      <a href="#contacto" class="btn btn--ghost btn--sm"><span class="btn__fill"></span><span>Planes para empresas</span></a>
+      <a href="#tienda" class="cart" aria-label="Bolsa de compras">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="cart__count"><span>0</span></span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__copy" data-gsap="SplitText por líneas · TextPlugin · contadores">
+        <span class="eyebrow">Tostadores de especialidad desde 2014</span>
+        <h1 class="hero__title">Café de origen único, <em>tostado cada semana.</em></h1>
+        <p class="lead">Abastecemos hogares, cafeterías y oficinas con café de una sola finca en Cerro Ánimas. Trazable desde la mata hasta tu <span class="typed">oficina</span><span class="caret">|</span></p>
+        <div class="hero__ctas">
+          <a href="#tienda" class="btn"><span class="btn__fill"></span><span>Comprar café</span></a>
+          <a href="#contacto" class="btn btn--ghost"><span class="btn__fill"></span><span>Hablar con ventas</span></a>
+        </div>
+        <div class="stats">
+          <div class="stat"><strong data-count="14">14</strong><span>familias productoras</span></div>
+          <div class="stat"><strong data-count="87">87</strong><span>puntaje SCA promedio</span></div>
+          <div class="stat"><strong data-count="48" data-suffix=" h">48 h</strong><span>del tueste a tu puerta</span></div>
+        </div>
+      </div>
+
+      <div class="mosaic" data-gsap="clipPath escalonado · parallax con quickTo">
+        <figure class="tile tile--a" data-depth="1"><img src="img/lote-nubes.jpg" alt="Hileras de cafetos en una ladera con montañas al fondo"><figcaption>Finca El Cedral, 1.640 m</figcaption></figure>
+        <figure class="tile tile--b" data-depth="1.8"><img src="img/lote-quebrada.jpg" alt="Cerezas de café maduras en la rama"></figure>
+        <figure class="tile tile--c" data-depth="1.3"><img src="img/hero-tostado.jpg" alt="Granos de café recién tostados"><figcaption>Tueste en lotes de 12 kg</figcaption></figure>
+        <figure class="tile tile--d" data-depth="2.2"><img src="img/hero-saco.jpg" alt="Granos de café en un saco de yute"></figure>
+
+        <div class="float float--roast">
+          <small>Próximo tueste</small>
+          <strong data-scramble>Lote Nº 148</strong>
+          <div class="bar"><i></i></div>
+          <p>Cierre de pedidos: domingo 29 de noviembre</p>
+        </div>
+        <div class="float float--score">
+          <b>87</b>
+          <span><strong>Puntaje SCA</strong>Catación de la cosecha 2026</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="clients" aria-label="Clientes">
+    <p>Más de 120 cafeterías, hoteles y oficinas sirven BRUMA</p>
+    <div class="clients__row" data-gsap="loop infinito con pausa en hover">
+      <span style="font-weight:800;font-variation-settings:'wdth' 70">CAFÉ ANDINO</span>
+      <span style="font-weight:400;font-style:italic">Hotel Sierra Alta</span>
+      <span style="font-weight:700;letter-spacing:.2em">PILAR COWORK</span>
+      <span style="font-weight:600;font-variation-settings:'wdth' 115">La Espiga</span>
+      <span style="font-weight:900;font-variation-settings:'wdth' 62">GRUPO CORDILLERA</span>
+      <span style="font-weight:500">estudio norte</span>
+      <span style="font-weight:800;font-variation-settings:'wdth' 70">CAFÉ ANDINO</span>
+      <span style="font-weight:400;font-style:italic">Hotel Sierra Alta</span>
+      <span style="font-weight:700;letter-spacing:.2em">PILAR COWORK</span>
+      <span style="font-weight:600;font-variation-settings:'wdth' 115">La Espiga</span>
+      <span style="font-weight:900;font-variation-settings:'wdth' 62">GRUPO CORDILLERA</span>
+      <span style="font-weight:500">estudio norte</span>
+    </div>
+  </section>
+
+  <!-- ORIGEN -->
+  <section class="section finca" id="finca">
+    <div class="wrap">
+      <div data-gsap="SplitText por palabras con scrub">
+        <span class="eyebrow">Origen</span>
+        <h2 class="h2" data-split>Una sola finca, catorce familias</h2>
+        <p class="finca__text">En Cerro Ánimas la niebla baja todas las tardes a las cuatro. El frío frena la cereza y la obliga a madurar despacio, casi el doble que en el valle. Esa paciencia se nota en la taza: más dulzor, acidez brillante y un final largo.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Finca</dt><dd>El Cedral</dd></div>
+        <div><dt>Región</dt><dd>Cerro Ánimas</dd></div>
+        <div><dt>Altura</dt><dd data-scramble>1.640 m</dd></div>
+        <div><dt>Lluvia anual</dt><dd data-scramble>2.400 mm</dd></div>
+        <div><dt>Variedades</dt><dd>Caturra, Catuaí, Geisha</dd></div>
+        <div><dt>Certificación</dt><dd>Comercio directo</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <div class="mist">
+    <div class="wrap">
+      <div class="mist__frame" data-gsap="clipPath con scrub y escala">
+        <img src="img/niebla.jpg" alt="Ladera de bosque cubierta de niebla" loading="lazy">
+        <div class="mist__text">
+          <h3>La altura y la niebla hacen el trabajo lento por nosotros.</h3>
+          <p>Por eso solo compramos a esta montaña. Pagamos el lote completo antes de la cosecha y a un precio fijo.</p>
+        </div>
+      </div>
+      <div class="topo-card" data-gsap="DrawSVGPlugin y attr startOffset">
+        <svg class="topo" viewBox="0 0 1200 520" aria-label="Mapa topográfico de la finca">
+          <g class="topo__lines"></g>
+          <text><textPath class="topo__path" startOffset="0">1.640 m s. n. m. · Finca El Cedral · cosecha 2026 · 1.640 m s. n. m. · Finca El Cedral · cosecha 2026 ·</textPath></text>
+          <g class="pin-mark">
+            <path d="M600 262 L600 224" stroke="#1f4d36" stroke-width="1.5"/>
+            <circle cx="600" cy="265" r="7" fill="#b5652d" stroke="#fff" stroke-width="2"/>
+            <rect x="554" y="194" width="92" height="30" rx="6" fill="#1f4d36"/>
+            <text x="600" y="214" text-anchor="middle" style="fill:#fff;font-size:12px">LOTE 148</text>
+          </g>
+        </svg>
+        <div class="topo-legend"><span>Curvas de nivel cada 40 m</span><span>Escala 1:10 000</span><span>Norte arriba</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCESO -->
+  <section class="section process" id="proceso">
+    <div class="wrap">
+      <div class="section__head">
+        <div><span class="eyebrow">Proceso</span><h2 class="h2" data-split>De la mata a la taza</h2></div>
+        <p>Controlamos cada etapa para que el café llegue igual de bueno a una casa que a una cafetería con 400 tazas al día.</p>
+      </div>
+      <div class="gallery" data-gsap="ScrollTrigger.batch · clipPath · parallax">
+        <article class="shot"><div class="shot__frame"><span class="shot__num">01</span><img src="img/cosecha.jpg" alt="Manos cosechando cerezas maduras de café" loading="lazy"></div><h3>Cosecha selectiva</h3><p>Solo cerezas rojas, recogidas a mano entre noviembre y febrero.</p></article>
+        <article class="shot"><div class="shot__frame"><span class="shot__num">02</span><img src="img/fermentacion.jpg" alt="Cerezas de café en un tanque de madera con agua" loading="lazy"></div><h3>Fermentación controlada</h3><p>36 horas en tanque con registro diario de temperatura y pH.</p></article>
+        <article class="shot"><div class="shot__frame"><span class="shot__num">03</span><img src="img/tueste.jpg" alt="Granos de café recién tostados en la tostadora" loading="lazy"></div><h3>Tueste semanal</h3><p>Lotes de 12 kg cada lunes, con perfil documentado por cliente.</p></article>
+        <article class="shot"><div class="shot__frame"><span class="shot__num">04</span><img src="img/taza.jpg" alt="Agua caliente cayendo sobre café molido en un filtro" loading="lazy"></div><h3>Entrega y soporte</h3><p>Despacho el jueves y calibración de molienda para empresas.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIENDA -->
+  <section class="section" id="tienda">
+    <div class="wrap">
+      <div class="section__head">
+        <div><span class="eyebrow">Tienda</span><h2 class="h2" data-split>Arma tu pedido</h2></div>
+        <p>Elige perfil, molienda y tamaño. Tostamos el lunes y despachamos el jueves.</p>
+      </div>
+
+      <div class="shop__grid">
+        <div class="shop__stage" data-gsap="timeline con rotationY · tilt con quickTo">
+          <div class="stage__top"><span class="stage__num">01 / 03</span><span>Agtron <span class="agtron">80</span></span></div>
+          <div class="shop__tilt">
+            <div class="shop__bag">
+              <svg viewBox="0 0 300 420" aria-hidden="true">
+                <path d="M38 58 H262 L280 398 Q281 410 268 410 H32 Q19 410 20 398 Z" fill="#c49a68"/>
+                <path d="M38 58 H88 L72 410 H32 Q19 410 20 398 Z" fill="#000" opacity=".07"/>
+                <path d="M232 58 H262 L280 398 Q281 410 268 410 H250 Z" fill="#fff" opacity=".1"/>
+                <rect x="30" y="22" width="240" height="40" rx="3" fill="#b08654"/>
+                <path d="M30 30 H270 M30 38 H270 M30 46 H270 M30 54 H270" stroke="#9a744a" stroke-width="1.2"/>
+                <circle cx="150" cy="98" r="11" fill="none" stroke="#9a744a" stroke-width="3"/>
+                <rect x="62" y="136" width="176" height="214" rx="4" fill="#ffffff"/>
+                <rect class="bag-band" x="62" y="136" width="176" height="40" fill="#2f5d46"/>
+                <text x="150" y="163" text-anchor="middle" fill="#ffffff" font-family="Archivo" font-weight="800" font-size="17" letter-spacing="5">BRUMA</text>
+                <text class="bag-name" x="150" y="230" text-anchor="middle" fill="#16201b" font-family="Archivo" font-weight="700" font-size="40">Niebla</text>
+                <line x1="84" y1="250" x2="216" y2="250" stroke="#e1ddd3"/>
+                <text class="bag-process" x="150" y="272" text-anchor="middle" fill="#16201b" font-family="Archivo" font-weight="600" font-size="12" letter-spacing="1.5">LAVADO · 250 G</text>
+                <text class="bag-notes" x="150" y="298" text-anchor="middle" fill="#6b736f" font-family="Archivo" font-size="11">Mandarina, cacao, miel</text>
+                <text x="150" y="332" text-anchor="middle" fill="#6b736f" font-family="Archivo" font-size="10" letter-spacing="1">LOTE 148 · 1.640 M</text>
+              </svg>
+            </div>
+            <div class="shadow"></div>
+          </div>
+          <div class="stage__bottom"><span>Finca El Cedral</span><span class="stage__process">Lavado</span></div>
+        </div>
+
+        <form class="order" novalidate>
+          <div class="field roast" data-gsap="Draggable con snap e inertia">
+            <div class="field__label"><span>Perfil de tueste</span><span>De claro a oscuro</span></div>
+            <div class="roast__track">
+              <div class="roast__fill"></div>
+              <button type="button" class="roast__handle" role="slider" aria-label="Perfil de tueste" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0" aria-valuetext="Niebla" data-cursor="Arrastra"></button>
+            </div>
+            <div class="roast__stops">
+              <button type="button" data-i="0" class="is-on">Niebla</button>
+              <button type="button" data-i="1">Ladera</button>
+              <button type="button" data-i="2">Volcán</button>
+            </div>
+          </div>
+
+          <div class="order__coffee">
+            <h3 class="order__name">Niebla</h3>
+            <p class="order__desc">Lavado. Limpio y brillante, ideal para filtro y para el primer café del día.</p>
+            <ul class="order__notes"><li>Mandarina</li><li>Cacao</li><li>Miel</li></ul>
+          </div>
+
+          <div data-gsap="Flip.getState y Flip.from">
+            <div class="field">
+              <div class="field__label"><span>Molienda</span></div>
+              <div class="seg" data-name="grind">
+                <button type="button" aria-pressed="true"><span>Grano</span><i class="seg__ind"></i></button>
+                <button type="button" aria-pressed="false"><span>Prensa</span></button>
+                <button type="button" aria-pressed="false"><span>Filtro</span></button>
+                <button type="button" aria-pressed="false"><span>Espresso</span></button>
+              </div>
+            </div>
+            <div class="field" style="margin-top:22px">
+              <div class="field__label"><span>Tamaño</span></div>
+              <div class="seg" data-name="size">
+                <button type="button" aria-pressed="true" data-mult="1" data-scale=".86"><span>250 g</span><i class="seg__ind"></i></button>
+                <button type="button" aria-pressed="false" data-mult="1.9" data-scale=".94"><span>500 g</span></button>
+                <button type="button" aria-pressed="false" data-mult="3.6" data-scale="1.04"><span>1 kg</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="order__foot">
+            <div>
+              <div class="field__label"><span>Cantidad</span></div>
+              <div class="qty">
+                <button type="button" class="minus" data-d="-1" aria-label="Quitar una"></button>
+                <span class="qty__val" aria-live="polite"><span>1</span></span>
+                <button type="button" class="plus" data-d="1" aria-label="Agregar una"></button>
+              </div>
+            </div>
+            <div class="total" data-gsap="Odómetro con yPercent">
+              <small>Total</small>
+              <div class="price" aria-live="polite">$<span class="odo"></span></div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn add" data-gsap="MotionPathPlugin y ScrambleText"><span class="btn__fill"></span><span class="add__label">Agregar al pedido</span></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTORES -->
+  <section class="section" id="productores" style="padding-top:0">
+    <div class="wrap">
+      <div class="section__head">
+        <div><span class="eyebrow">Productores</span><h2 class="h2" data-split>Quién lo cultiva</h2></div>
+        <p>Cada bolsa lleva el nombre del lote y de la familia que lo trabajó.</p>
+      </div>
+      <ul class="rows" data-gsap="hover por dirección · foto que sigue al mouse">
+        <li class="row" data-img="img/lote-quebrada.jpg"><span class="row__fill"></span><span class="row__name">Marta Solís</span><span>Lote La Quebrada</span><span class="row__alt" data-alt="1.720 m">1.720 m</span><span class="hide-sm">Geisha</span><span class="row__more">Ver lote</span></li>
+        <li class="row" data-img="img/lote-guarumo.jpg"><span class="row__fill"></span><span class="row__name">Efraín Mora</span><span>Lote El Guarumo</span><span class="row__alt" data-alt="1.660 m">1.660 m</span><span class="hide-sm">Caturra</span><span class="row__more">Ver lote</span></li>
+        <li class="row" data-img="img/lote-nubes.jpg"><span class="row__fill"></span><span class="row__name">Hnos. Quesada</span><span>Lote Las Nubes</span><span class="row__alt" data-alt="1.610 m">1.610 m</span><span class="hide-sm">Catuaí</span><span class="row__more">Ver lote</span></li>
+        <li class="row" data-img="img/lote-cedral.jpg"><span class="row__fill"></span><span class="row__name">Lucía Fallas</span><span>Lote El Cedral</span><span class="row__alt" data-alt="1.640 m">1.640 m</span><span class="hide-sm">Caturra</span><span class="row__more">Ver lote</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq" id="preguntas" style="padding-top:0">
+    <div class="wrap">
+      <div><span class="eyebrow">Preguntas frecuentes</span><h2 class="h2" data-split>Lo que más nos preguntan</h2></div>
+      <div class="acc" data-gsap="height auto">
+        <div class="acc__item"><button class="acc__q" aria-expanded="false">¿Cuándo tuestan y cuándo despachan?<span class="acc__icon"></span></button><div class="acc__a"><p>Tostamos todos los lunes. Cerramos pedidos el domingo a medianoche y despachamos el jueves, así el café llega con 3 a 5 días de reposo.</p></div></div>
+        <div class="acc__item"><button class="acc__q" aria-expanded="false">¿Tienen planes para oficinas y cafeterías?<span class="acc__icon"></span></button><div class="acc__a"><p>Sí. Ofrecemos entregas recurrentes desde 5 kg al mes, precio por volumen, perfil de tueste dedicado y una visita de calibración de molienda.</p></div></div>
+        <div class="acc__item"><button class="acc__q" aria-expanded="false">¿Qué molienda debo elegir?<span class="acc__icon"></span></button><div class="acc__a"><p>Si tienes molino, en grano. Si no: gruesa para prensa francesa, media para filtro (V60, Chemex o cafetera de goteo) y fina para espresso.</p></div></div>
+        <div class="acc__item"><button class="acc__q" aria-expanded="false">¿Cómo se le paga a la finca?<span class="acc__icon"></span></button><div class="acc__a"><p>Pagamos el lote completo antes de la cosecha, a un precio fijo que acordamos cada año con las familias. El precio pagado se publica en cada bolsa.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="wrap" id="contacto">
+    <div class="cta-band" data-gsap="keyframes · DrawSVG · ScrambleText">
+      <div>
+        <h2 data-split>Recibe el aviso de cada tueste</h2>
+        <p>Un correo por semana con el lote disponible, notas de cata y precio. Sin publicidad.</p>
+      </div>
+      <form class="news" novalidate>
+        <div class="news__row">
+          <input id="email" type="email" placeholder="tu@empresa.com" autocomplete="email" aria-label="Correo electrónico">
+          <button class="btn" type="submit"><span class="btn__fill"></span><span class="news__label">Suscribirme</span><span><svg class="news__check" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg></span></button>
+        </div>
+        <p class="news__msg" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div>
+        <a href="#top" class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="11" ry="14.5" fill="currentColor"/><path d="M16 3.5c-5 7-5 18 0 25" stroke="#163a29" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>BRUMA</a>
+        <p>Café de especialidad de una sola finca, tostado cada semana para hogares y empresas.</p>
+      </div>
+      <div><h4>Empresa</h4><ul><li><a class="roll" href="#finca">Origen</a></li><li><a class="roll" href="#proceso">Proceso</a></li><li><a class="roll" href="#productores">Productores</a></li></ul></div>
+      <div><h4>Clientes</h4><ul><li><a class="roll" href="#tienda">Tienda</a></li><li><a class="roll" href="#contacto">Planes para empresas</a></li><li><a class="roll" href="#preguntas">Preguntas</a></li></ul></div>
+      <div><h4>Contacto</h4><ul><li>hola@bruma.cafe</li><li>Cerro Ánimas</li><li>Lunes a viernes, 8:00 a 17:00</li></ul></div>
+    </div>
+    <div class="foot__base"><span>© 2026 BRUMA Tostadores. Marca ficticia para demostración.</span><span>Fotos de <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a> con licencia libre</span><span>Animaciones con GSAP 3.13</span></div>
+  </div>
+</footer>
+
+<div class="toast" role="status">
+  <div class="toast__head"><span>Agregado al pedido</span><span class="toast__time"></span></div>
+  <div class="toast__body"></div>
+</div>
+
+<button class="anno-toggle" aria-pressed="false">Ver anotaciones GSAP</button>
+
+<!-- GSAP 3.13: todos los plugins son gratuitos -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Draggable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/InertiaPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MotionPathPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, TextPlugin, Draggable,
+  InertiaPlugin, Flip, MotionPathPlugin, DrawSVGPlugin, CustomEase, ScrollToPlugin);
+
+const RM   = matchMedia("(prefers-reduced-motion: reduce)").matches;  // menos movimiento
+const FINE = matchMedia("(pointer: fine)").matches;                    // hay mouse
+const D = t => RM ? 0 : t;                                             // duraciones accesibles
+
+// Curva sobria para toda la marca: salida suave, sin rebotes
+CustomEase.create("brand", "M0,0 C0.25,0.1 0.1,1 1,1");
+gsap.defaults({ ease: "brand", duration: .9 });
+
+const $  = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+
+const COFFEES = [
+  { name: "Niebla", process: "Lavado",  desc: "Lavado. Limpio y brillante, ideal para filtro y para el primer café del día.", notes: ["Mandarina", "Cacao", "Miel"],      price: 18, color: "#2f5d46" },
+  { name: "Ladera", process: "Honey",   desc: "Honey. Dulce, redondo y de cuerpo sedoso. Nuestro más pedido por oficinas.",   notes: ["Panela", "Durazno", "Almendra"],   price: 21, color: "#b5652d" },
+  { name: "Volcán", process: "Natural", desc: "Natural. Frutal e intenso, pensado para espresso y bebidas con leche.",        notes: ["Ciruela", "Jazmín", "Vino tinto"], price: 24, color: "#5b2a1e" }
+];
+const state = { coffee: 0, grind: "Grano", size: "250 g", mult: 1, qty: 1, cart: 0 };
+
+document.fonts.ready.then(() => {
+  rollLinks(); buttons(); hero(); mosaic(); clients(); finca(); mist(); gallery(); shop();
+  people(); faq(); newsletter(); footer(); scrambles(); headings();
+  cursorLabel(); anchors(); annotations();
+});
+
+/* =================================================================
+   UTILIDADES
+   ================================================================= */
+function roll(box, value, dir = 1) {          // número que rueda
+  const old = box.lastElementChild;
+  const nu = document.createElement("span");
+  nu.textContent = value;
+  box.appendChild(nu);
+  gsap.fromTo(nu, { yPercent: 100 * dir }, { yPercent: 0, duration: D(.45) });
+  gsap.to(old, { yPercent: -100 * dir, duration: D(.45), onComplete: () => old.remove() });
+}
+
+function countUp(el, delay = 0) {             // contador: se anima un objeto, no el texto
+  const end = +el.dataset.count, suffix = el.dataset.suffix || "", o = { v: 0 };
+  if (RM) return;
+  el.textContent = "0" + suffix;
+  gsap.to(o, { v: end, duration: 1.8, delay, ease: "power2.out", onUpdate: () => el.textContent = Math.round(o.v) + suffix });
+}
+
+/* =================================================================
+   NAVEGACIÓN Y BOTONES
+   ================================================================= */
+function rollLinks() {
+  $$(".roll").forEach(a => {
+    const t = a.textContent.trim();
+    a.innerHTML = `<span class="roll__a">${t}</span><span class="roll__b" aria-hidden="true">${t}</span>`;
+    const A = SplitText.create($(".roll__a", a), { type: "chars" }).chars;
+    const B = SplitText.create($(".roll__b", a), { type: "chars" }).chars;
+    const pairs = A.flatMap((c, i) => [c, B[i]]);
+    const stagger = i => Math.floor(i / 2) * .018;
+    a.addEventListener("pointerenter", () => gsap.to(pairs, { yPercent: -100, stagger, duration: D(.4), overwrite: true }));
+    a.addEventListener("pointerleave", () => gsap.to(pairs, { yPercent: 0, stagger, duration: D(.4), overwrite: true }));
+  });
+}
+
+function buttons() {
+  $$(".btn").forEach(b => {
+    const fill = $(".btn__fill", b);
+    if (!fill) return;
+    b.addEventListener("pointerenter", () => gsap.fromTo(fill, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: D(.35), overwrite: true }));
+    b.addEventListener("pointerleave", () => gsap.to(fill, { scaleY: 0, transformOrigin: "50% 0%", duration: D(.35), overwrite: true }));
+  });
+}
+
+/* =================================================================
+   HERO: texto
+   ================================================================= */
+function hero() {
+  typed();
+  if (RM) return;
+  const split = SplitText.create(".hero__title", { type: "lines", mask: "lines" });
+  gsap.timeline({ delay: .15 })
+    .from(".head .wrap > *", { y: -14, autoAlpha: 0, stagger: .08, duration: .7 }, 0)
+    .from(".hero .eyebrow", { y: 16, autoAlpha: 0, duration: .7 }, .1)
+    .from(split.lines, { yPercent: 100, stagger: .12, duration: 1.1 }, .2)
+    .from(".hero .lead, .hero__ctas > *", { y: 24, autoAlpha: 0, stagger: .08, duration: .8 }, .55)
+    .from(".stat", { y: 20, autoAlpha: 0, stagger: .1, duration: .7 }, .8)
+    .add(() => $$(".stat [data-count]").forEach((el, i) => countUp(el, i * .12)), .8);
+}
+
+// Rotación de segmentos: borra letra por letra y TextPlugin escribe la siguiente
+function typed() {
+  gsap.to(".caret", { autoAlpha: 0, duration: .5, repeat: -1, yoyo: true, ease: "steps(1)" });
+  if (RM) return;
+  const el = $(".typed");
+  const words = ["oficina", "cafetería", "hotel", "casa"];
+  const tl = gsap.timeline({ repeat: -1, delay: 2.6 });
+  words.forEach((w, i) => {
+    const next = words[(i + 1) % words.length];
+    const p = { n: w.length };
+    tl.to(p, { n: 0, duration: w.length * .045, ease: "none", onUpdate: () => el.textContent = w.slice(0, Math.round(p.n)) }, "+=2")
+      .to(el, { text: { value: next }, duration: next.length * .07, ease: "none" }, "+=.15");
+  });
+}
+
+/* =================================================================
+   HERO: mosaico de fotos
+   ================================================================= */
+function mosaic() {
+  const tiles = $$(".tile");
+  if (!RM) {
+    gsap.timeline({ delay: .4 })
+      // cada foto se destapa desde abajo, en cadena
+      .fromTo(tiles, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: .12 })
+      .from(tiles.map(t => $("img", t)), { scale: 1.25, duration: 1.6, stagger: .12 }, 0)
+      .from(".tile figcaption", { y: 10, autoAlpha: 0, stagger: .1, duration: .5 }, .9)
+      .from(".float--roast", { y: 40, autoAlpha: 0, duration: .9 }, 1)
+      .from(".float--score", { y: -30, autoAlpha: 0, duration: .9 }, 1.1)
+      .fromTo(".bar i", { scaleX: 0 }, { scaleX: .72, duration: 1.4, ease: "power2.inOut" }, 1.2);
+
+    // las tarjetas flotan suavemente
+    gsap.to(".float--roast", { y: -8, duration: 3, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 2 });
+    gsap.to(".float--score", { y: 8, duration: 3.6, repeat: -1, yoyo: true, ease: "sine.inOut", delay: 2.2 });
+
+    // al hacer scroll las fotos se desplazan a distinta velocidad
+    tiles.forEach(t => gsap.to($("img", t), {
+      yPercent: 8 * +t.dataset.depth, ease: "none",
+      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+    }));
+  }
+  if (!FINE || RM) return;
+  // parallax con el mouse: cada foto se mueve según su profundidad
+  const movers = tiles.map(t => ({
+    d: +t.dataset.depth,
+    x: gsap.quickTo(t, "x", { duration: 1, ease: "power3" }),
+    y: gsap.quickTo(t, "y", { duration: 1, ease: "power3" })
+  }));
+  const area = $(".mosaic");
+  area.addEventListener("pointermove", e => {
+    const r = area.getBoundingClientRect();
+    const cx = (e.clientX - r.left) / r.width - .5, cy = (e.clientY - r.top) / r.height - .5;
+    movers.forEach(m => { m.x(cx * 10 * m.d); m.y(cy * 10 * m.d); });
+  });
+  area.addEventListener("pointerleave", () => movers.forEach(m => { m.x(0); m.y(0); }));
+  tiles.forEach(t => {
+    const img = $("img", t);
+    t.addEventListener("pointerenter", () => gsap.to(img, { scale: 1.06, duration: .8, overwrite: "auto" }));
+    t.addEventListener("pointerleave", () => gsap.to(img, { scale: 1, duration: .8, overwrite: "auto" }));
+  });
+}
+
+/* =================================================================
+   CLIENTES: loop infinito que se frena al pasar el mouse
+   ================================================================= */
+function clients() {
+  if (RM) return;
+  const loop = gsap.to(".clients__row", { xPercent: -50, ease: "none", duration: 40, repeat: -1 });
+  const row = $(".clients");
+  row.addEventListener("pointerenter", () => gsap.to(loop, { timeScale: 0, duration: .8 }));
+  row.addEventListener("pointerleave", () => gsap.to(loop, { timeScale: 1, duration: .8 }));
+}
+
+/* =================================================================
+   ORIGEN: texto palabra por palabra + datos + mapa
+   ================================================================= */
+function finca() {
+  buildTopo();
+  if (RM) return;
+  SplitText.create(".finca__text", {
+    type: "words", autoSplit: true,
+    onSplit: self => gsap.fromTo(self.words, { opacity: .18 }, {
+      opacity: 1, stagger: .1, ease: "none",
+      scrollTrigger: { trigger: ".finca__text", start: "top 80%", end: "bottom 55%", scrub: true }
+    })
+  });
+  gsap.from(".facts div", { x: 24, autoAlpha: 0, stagger: .07, duration: .7, scrollTrigger: { trigger: ".facts", start: "top 80%" } });
+  gsap.from(".topo .c", { drawSVG: "0%", stagger: .1, ease: "none", scrollTrigger: { trigger: ".topo", start: "top 85%", end: "center 50%", scrub: 1 } });
+  gsap.fromTo(".topo__path", { attr: { startOffset: 0 } }, {
+    attr: { startOffset: 1000 }, ease: "none",
+    scrollTrigger: { trigger: ".topo", start: "top bottom", end: "bottom top", scrub: true }
+  });
+  gsap.from(".pin-mark", { y: -24, autoAlpha: 0, duration: .8, scrollTrigger: { trigger: ".topo", start: "center 75%" } });
+}
+
+function buildTopo() {
+  const NS = "http://www.w3.org/2000/svg", g = $(".topo__lines");
+  const cx = 600, cy = 265, N = 64;
+  for (let k = 0; k < 9; k++) {
+    const r = 34 + k * 36, pts = [];
+    for (let j = 0; j < N; j++) {
+      const t = j / N * Math.PI * 2;
+      const n = 1 + .16 * Math.sin(3 * t + k * .45) + .08 * Math.sin(5 * t - k * .7) + .04 * Math.sin(8 * t + k * 1.3);
+      pts.push([cx + Math.cos(t) * r * 1.75 * n, cy + Math.sin(t) * r * .92 * n]);
+    }
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", smooth(pts));
+    p.setAttribute("class", k % 4 === 3 ? "c c--index" : "c");
+    if (k === 4) p.id = "contour";
+    g.appendChild(p);
+  }
+  $(".topo__path").setAttribute("href", "#contour");
+}
+function smooth(pts) {   // Catmull-Rom a Bézier cerrada
+  const n = pts.length, f = v => v.toFixed(1);
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d + "Z";
+}
+
+/* =================================================================
+   FOTO DE LA NIEBLA
+   ================================================================= */
+function mist() {
+  if (RM) return;
+  gsap.timeline({ scrollTrigger: { trigger: ".mist__frame", start: "top 90%", end: "center 55%", scrub: 1 } })
+    .fromTo(".mist__frame", { clipPath: "inset(10% 12% 10% 12% round 16px)" }, { clipPath: "inset(0% 0% 0% 0% round 16px)", ease: "none" })
+    .fromTo(".mist__frame img", { scale: 1.3 }, { scale: 1, ease: "none" }, 0);
+  const split = SplitText.create(".mist__text h3", { type: "lines", mask: "lines" });
+  gsap.timeline({ scrollTrigger: { trigger: ".mist__frame", start: "center 75%" } })
+    .from(split.lines, { yPercent: 100, stagger: .1, duration: 1 })
+    .from(".mist__text p", { y: 16, autoAlpha: 0, duration: .8 }, .3);
+  gsap.to(".mist__frame img", { xPercent: -3, duration: 10, repeat: -1, yoyo: true, ease: "sine.inOut" });
+}
+
+/* =================================================================
+   PROCESO
+   ================================================================= */
+function gallery() {
+  if (RM) return;
+  ScrollTrigger.batch(".shot", {
+    start: "top 85%", once: true,
+    onEnter: shots => gsap.timeline()
+      .fromTo(shots.map(s => $(".shot__frame", s)), { clipPath: "inset(100% 0% 0% 0% round 12px)" }, { clipPath: "inset(0% 0% 0% 0% round 12px)", duration: 1.1, stagger: .12 })
+      .from(shots.map(s => $(".shot__num", s)), { scale: 0, duration: .6, stagger: .12, ease: "back.out(2)" }, .5)
+      .from(shots.flatMap(s => [$("h3", s), $("p", s)]), { y: 16, autoAlpha: 0, duration: .6, stagger: .06 }, .4)
+  });
+  $$(".shot__frame img").forEach(img => {
+    gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: img.parentNode, start: "top bottom", end: "bottom top", scrub: true } });
+  });
+}
+
+/* =================================================================
+   TIENDA
+   ================================================================= */
+function shop() {
+  const handle = $(".roast__handle"), track = $(".roast__track"), fill = $(".roast__fill");
+  let max = 0;
+  const stops = () => [0, max / 2, max];
+  const nearest = x => Math.round(gsap.utils.clamp(0, 2, x / (max / 2)));
+  const measure = () => { max = track.offsetWidth - handle.offsetWidth; };
+  const visual = x => {
+    const p = max ? x / max : 0;
+    gsap.set(fill, { scaleX: p });
+    $(".agtron").textContent = Math.round(gsap.utils.interpolate(80, 44, p));
+  };
+  measure();
+
+  const [drag] = Draggable.create(handle, {
+    type: "x", bounds: track, inertia: true,
+    snap: v => gsap.utils.snap(stops(), v),
+    onDrag() { visual(this.x); },
+    onThrowUpdate() { visual(this.x); },
+    onRelease() {
+      const d = this;
+      select(nearest(d.endX));
+      gsap.delayedCall(.06, () => { if (!d.isThrowing) moveTo(nearest(d.x)); });
+    }
+  });
+  const moveTo = i => {
+    gsap.to(handle, { x: stops()[i], duration: D(.6), ease: "power3.out", onUpdate: () => { drag.update(); visual(gsap.getProperty(handle, "x")); } });
+    select(i);
+  };
+  $$(".roast__stops button").forEach(b => b.addEventListener("click", () => moveTo(+b.dataset.i)));
+  handle.addEventListener("keydown", e => {
+    const k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (k) { e.preventDefault(); moveTo(gsap.utils.clamp(0, 2, state.coffee + k)); }
+  });
+  addEventListener("resize", () => { measure(); gsap.set(handle, { x: stops()[state.coffee] }); drag.update(); visual(stops()[state.coffee]); });
+
+  // Segmentados: el indicador blanco viaja con Flip
+  $$(".seg").forEach(seg => {
+    const ind = $(".seg__ind", seg);
+    $$("button", seg).forEach(b => b.addEventListener("click", () => {
+      if (b.contains(ind)) return;
+      const st = Flip.getState(ind);
+      b.appendChild(ind);
+      Flip.from(st, { duration: D(.45) });
+      $$("button", seg).forEach(x => {
+        x.setAttribute("aria-pressed", x === b);
+        gsap.to(x, { color: x === b ? "#16201b" : "#3d4642", duration: D(.3) });
+      });
+      if (seg.dataset.name === "grind") {
+        state.grind = b.textContent.trim();
+      } else {
+        state.size = b.textContent.trim();
+        state.mult = +b.dataset.mult;
+        paintBag(COFFEES[state.coffee]);
+        gsap.to(".shop__bag", { scale: +b.dataset.scale, duration: D(.8), ease: "back.out(1.6)" });
+        setPrice();
+      }
+    }));
+  });
+
+  $$(".qty button").forEach(b => b.addEventListener("click", () => {
+    const d = +b.dataset.d, n = gsap.utils.clamp(1, 9, state.qty + d);
+    if (n === state.qty) {
+      gsap.fromTo(".qty", { x: 0 }, { keyframes: { x: [-5, 5, -3, 0] }, duration: D(.3), ease: "none" });
+      return;
+    }
+    state.qty = n;
+    roll($(".qty__val"), n, d);
+    setPrice();
+  }));
+
+  $(".odo").innerHTML = [0, 1, 2].map(() =>
+    `<span class="odo__col"><span class="odo__strip">${[...Array(10).keys()].map(n => `<span>${n}</span>`).join("")}</span></span>`
+  ).join("");
+  gsap.set(".shop__bag", { scale: .86 });
+  setPrice(true);
+
+  $(".order").addEventListener("submit", e => { e.preventDefault(); addToBag(); });
+  if (FINE) tilt($(".shop__stage"), $(".shop__tilt"), 14);
+}
+
+function tilt(area, el, amount = 14) {
+  gsap.set(el, { transformPerspective: 900 });
+  const rx = gsap.quickTo(el, "rotationX", { duration: .7, ease: "power3" });
+  const ry = gsap.quickTo(el, "rotationY", { duration: .7, ease: "power3" });
+  area.addEventListener("pointermove", e => {
+    const r = area.getBoundingClientRect();
+    ry(((e.clientX - r.left) / r.width - .5) * amount);
+    rx(-((e.clientY - r.top) / r.height - .5) * amount);
+  });
+  area.addEventListener("pointerleave", () => { rx(0); ry(0); });
+}
+
+function total() { return Math.round(COFFEES[state.coffee].price * state.mult * state.qty); }
+
+function setPrice(instant) {
+  const v = String(total()), s = v.padStart(3, "0");
+  $$(".odo__col").forEach((col, i) => {
+    gsap.to(col.firstElementChild, { yPercent: -10 * +s[i], duration: instant ? 0 : D(.9), ease: "power3.inOut", delay: instant ? 0 : i * .06 });
+    gsap.to(col, { width: i >= 3 - v.length ? "0.6em" : 0, duration: instant ? 0 : D(.4) });
+  });
+}
+
+function paintBag(c) {
+  const bag = $(".shop__bag");
+  $(".bag-band", bag).setAttribute("fill", c.color);
+  $(".bag-name", bag).textContent = c.name;
+  $(".bag-process", bag).textContent = `${c.process} · ${state.size}`.toUpperCase();
+  $(".bag-notes", bag).textContent = c.notes.join(", ");
+}
+
+function select(i) {
+  if (i === state.coffee) return;
+  state.coffee = i;
+  const c = COFFEES[i];
+  const handle = $(".roast__handle");
+  handle.setAttribute("aria-valuenow", i);
+  handle.setAttribute("aria-valuetext", c.name);
+  $$(".roast__stops button").forEach((b, j) => b.classList.toggle("is-on", j === i));
+
+  gsap.timeline()
+    .to(".shop__bag", { rotationY: 90, duration: D(.28), ease: "power2.in" })
+    .to(".shadow", { scaleX: .55, duration: D(.28), ease: "power2.in" }, 0)
+    .call(() => paintBag(c))
+    .fromTo(".shop__bag", { rotationY: -90 }, { rotationY: 0, duration: D(.7), ease: "back.out(1.4)" })
+    .to(".shadow", { scaleX: 1, duration: D(.7) }, "<");
+
+  gsap.to(".shop__stage", { backgroundColor: c.color, duration: D(.6) });
+  gsap.to(".order__name", { duration: D(.6), scrambleText: { text: c.name, chars: "upperAndLowerCase", speed: .5 } });
+  gsap.to(".stage__num", { duration: D(.5), scrambleText: { text: `0${i + 1} / 03`, chars: "0123456789" } });
+  gsap.to(".stage__process", { duration: D(.5), scrambleText: { text: c.process, chars: "lowerCase" } });
+
+  const desc = $(".order__desc");
+  gsap.to(desc, {
+    autoAlpha: 0, y: -8, duration: D(.2), overwrite: true,
+    onComplete: () => { desc.textContent = c.desc; gsap.to(desc, { autoAlpha: 1, y: 0, duration: D(.4) }); }
+  });
+  const ul = $(".order__notes");
+  ul.innerHTML = c.notes.map(n => `<li>${n}</li>`).join("");
+  gsap.from(ul.children, { y: 10, autoAlpha: 0, stagger: .06, duration: D(.45) });
+  setPrice();
+}
+
+let addTl;
+function addToBag() {
+  const c = COFFEES[state.coffee], btn = $(".add"), label = $(".add__label");
+  addTl && addTl.kill();
+  addTl = gsap.timeline()
+    .to(btn, { scale: .97, duration: D(.08), ease: "power2.out" })
+    .to(btn, { scale: 1, duration: D(.5), ease: "back.out(2)" })
+    .to(label, { duration: D(.5), scrambleText: { text: "Agregado al pedido", chars: "lowerCase", speed: .6 } }, 0)
+    .to(label, { duration: D(.5), scrambleText: { text: "Agregar al pedido", chars: "lowerCase", speed: .6 } }, "+=1.4");
+
+  const done = () => {
+    state.cart += state.qty;
+    roll($(".cart__count"), state.cart, 1);
+    gsap.fromTo(".cart", { scale: 1.12 }, { scale: 1, duration: D(.6), ease: "back.out(3)" });
+    toast(`${state.qty} x ${c.name}, ${state.size}\nMolienda: ${state.grind}\nSubtotal: $${total()}`);
+  };
+  if (RM) return done();
+
+  // una bolsa pequeña vuela en arco hasta el carrito (MotionPathPlugin)
+  const a = btn.getBoundingClientRect(), b = $(".cart").getBoundingClientRect();
+  const fly = document.createElement("div");
+  fly.className = "fly";
+  fly.innerHTML = `<svg viewBox="0 0 30 42"><path d="M4 6H26L28 40H2Z" fill="#c49a68"/><rect x="6" y="14" width="18" height="18" rx="2" fill="#fff"/><rect x="6" y="14" width="18" height="5" fill="${c.color}"/></svg>`;
+  document.body.appendChild(fly);
+  const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
+  const dx = b.left + b.width / 2 - sx, dy = b.top + b.height / 2 - sy;
+  gsap.set(fly, { left: sx, top: sy, xPercent: -50, yPercent: -50 });
+  gsap.to(fly, {
+    duration: .9, ease: "power1.inOut",
+    motionPath: { path: [{ x: 0, y: 0 }, { x: dx * .35, y: Math.min(dy, 0) - 140 }, { x: dx, y: dy }], curviness: 1.3 },
+    scale: .45,
+    onComplete: () => { fly.remove(); done(); }
+  });
+}
+
+function toast(text) {
+  const t = $(".toast");
+  $(".toast__body", t).innerText = text;
+  $(".toast__time", t).textContent = new Date().toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit" });
+  gsap.killTweensOf(t);
+  gsap.timeline()
+    .fromTo(t, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: D(.5) })
+    .to(t, { y: 20, autoAlpha: 0, duration: D(.4) }, "+=3");
+}
+
+/* =================================================================
+   PRODUCTORES
+   ================================================================= */
+function people() {
+  const peek = $(".peek"), img = $("img", peek);
+  let px;
+  if (FINE && !RM) {
+    px = gsap.quickTo(peek, "x", { duration: .5, ease: "power3" });
+    const py = gsap.quickTo(peek, "y", { duration: .5, ease: "power3" });
+    const pr = gsap.quickTo(peek, "rotation", { duration: .6, ease: "power3" });
+    gsap.set(peek, { xPercent: -50, yPercent: -115, scale: .7, autoAlpha: 0 });
+    let lastX = 0;
+    $(".rows").addEventListener("pointermove", e => {
+      px(e.clientX); py(e.clientY);
+      pr(gsap.utils.clamp(-6, 6, (e.clientX - lastX) * .4));
+      lastX = e.clientX;
+    });
+    $(".rows").addEventListener("pointerleave", () => gsap.to(peek, { autoAlpha: 0, scale: .7, duration: .3 }));
+  }
+  $$(".row").forEach(row => {
+    const fill = $(".row__fill", row), alt = $(".row__alt", row), more = $(".row__more", row);
+    const edge = e => {
+      const r = row.getBoundingClientRect();
+      return e.clientY - r.top < r.height / 2 ? "50% 0%" : "50% 100%";
+    };
+    row.addEventListener("pointerenter", e => {
+      gsap.fromTo(fill, { scaleY: 0, transformOrigin: edge(e) }, { scaleY: 1, duration: D(.35), overwrite: true });
+      gsap.to(alt, { duration: D(.6), scrambleText: { text: alt.dataset.alt, chars: "0123456789", speed: .6 } });
+      gsap.fromTo(more, { x: -8, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: D(.3) });
+      if (px) {
+        img.src = row.dataset.img;
+        gsap.to(peek, { autoAlpha: 1, scale: 1, duration: .4 });
+        gsap.fromTo(img, { scale: 1.2 }, { scale: 1, duration: .6 });
+      }
+    });
+    row.addEventListener("pointerleave", e => {
+      gsap.set(fill, { transformOrigin: edge(e) });
+      gsap.to(fill, { scaleY: 0, duration: D(.35), overwrite: true });
+      gsap.to(more, { autoAlpha: 0, duration: D(.2) });
+    });
+  });
+  if (RM) return;
+  gsap.from(".row", { y: 20, autoAlpha: 0, stagger: .08, duration: .7, scrollTrigger: { trigger: ".rows", start: "top 82%" } });
+}
+
+/* =================================================================
+   FAQ
+   ================================================================= */
+function faq() {
+  const items = $$(".acc__item");
+  const toggle = (item, open) => {
+    const q = $(".acc__q", item), a = $(".acc__a", item), icon = $(".acc__icon", item);
+    q.setAttribute("aria-expanded", open);
+    gsap.to(a, { height: open ? "auto" : 0, duration: D(.5), overwrite: true });
+    gsap.to(icon, { rotation: open ? 45 : 0, backgroundColor: open ? "#1f4d36" : "#e8efe9", duration: D(.35) });
+    gsap.to(icon, { "--c": open ? "#fff" : "#1f4d36", duration: D(.35) });
+    if (open) gsap.fromTo($("p", a), { y: -10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: D(.45), delay: D(.1) });
+  };
+  items.forEach(item => $(".acc__q", item).addEventListener("click", () => {
+    const open = $(".acc__q", item).getAttribute("aria-expanded") !== "true";
+    items.forEach(o => o !== item && $(".acc__q", o).getAttribute("aria-expanded") === "true" && toggle(o, false));
+    toggle(item, open);
+  }));
+}
+
+/* =================================================================
+   SUSCRIPCIÓN
+   ================================================================= */
+function newsletter() {
+  const form = $(".news"), input = $("input", form), msg = $(".news__msg"), check = $(".news__check path");
+  gsap.set(check, { drawSVG: 0 });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim());
+    if (!ok) {
+      gsap.fromTo(".news__row", { x: 0 }, { keyframes: { x: [-10, 8, -6, 4, -2, 0] }, duration: D(.45), ease: "none" });
+      gsap.to(msg, { duration: D(.6), scrambleText: { text: "Revisa el correo, parece incompleto.", chars: "lowerCase" } });
+      return;
+    }
+    input.disabled = true;
+    gsap.timeline()
+      .to(".news__label", { duration: D(.5), scrambleText: { text: "Suscrito", chars: "lowerCase" } })
+      .to(check, { drawSVG: "100%", duration: D(.5), ease: "power2.out" }, "-=.2")
+      .to(msg, { duration: D(.8), scrambleText: { text: "Listo. El próximo aviso sale el lunes.", chars: "lowerCase" } }, 0);
+  });
+}
+
+function footer() {
+  if (RM) return;
+  gsap.from(".foot__grid > *", { y: 24, autoAlpha: 0, stagger: .1, duration: .8, scrollTrigger: { trigger: ".foot", start: "top 85%" } });
+  gsap.from(".cta-band", { y: 40, autoAlpha: 0, duration: 1, scrollTrigger: { trigger: ".cta-band", start: "top 85%" } });
+}
+
+/* =================================================================
+   TEXTO GENERAL
+   ================================================================= */
+function scrambles() {
+  $$("[data-scramble]").forEach(el => {
+    const txt = el.textContent;
+    const go = () => gsap.to(el, { duration: D(.9), overwrite: "auto", scrambleText: { text: txt, chars: "0123456789", speed: .5 } });
+    if (!RM) ScrollTrigger.create({ trigger: el, start: "top 95%", once: true, onEnter: go });
+    el.addEventListener("pointerenter", go);
+  });
+}
+
+// Títulos de sección: suben línea por línea desde una máscara
+function headings() {
+  if (RM) return;
+  $$("[data-split]").forEach(h => {
+    const s = SplitText.create(h, { type: "lines", mask: "lines" });
+    gsap.from(s.lines, { yPercent: 100, stagger: .1, duration: 1, scrollTrigger: { trigger: h, start: "top 88%" } });
+    const eb = h.parentNode.querySelector(".eyebrow");
+    if (eb) gsap.from(eb, { x: -16, autoAlpha: 0, duration: .7, scrollTrigger: { trigger: h, start: "top 88%" } });
+  });
+}
+
+function cursorLabel() {
+  if (!FINE) return;
+  const c = $(".cursor");
+  gsap.set(c, { scale: .7, autoAlpha: 0 });
+  const x = gsap.quickTo(c, "x", { duration: .35, ease: "power3" });
+  const y = gsap.quickTo(c, "y", { duration: .35, ease: "power3" });
+  addEventListener("pointermove", e => { x(e.clientX + 16); y(e.clientY + 18); });
+  $$("[data-cursor]").forEach(el => {
+    el.addEventListener("pointerenter", () => { c.textContent = el.dataset.cursor; gsap.to(c, { autoAlpha: 1, scale: 1, duration: D(.25) }); });
+    el.addEventListener("pointerleave", () => gsap.to(c, { autoAlpha: 0, scale: .7, duration: D(.2) }));
+  });
+}
+
+function anchors() {
+  $$('a[href^="#"]').forEach(a => a.addEventListener("click", e => {
+    const id = a.getAttribute("href");
+    if (id.length < 2) return;
+    e.preventDefault();
+    gsap.to(window, { duration: D(1.2), ease: "power3.inOut", scrollTo: { y: id === "#top" ? 0 : id, offsetY: $(".head").offsetHeight + 10, autoKill: true } });
+  }));
+}
+
+function annotations() {
+  const btn = $(".anno-toggle");
+  const annos = $$("[data-gsap]").map(el => {
+    const s = document.createElement("span");
+    s.className = "anno";
+    s.setAttribute("aria-hidden", "true");
+    s.textContent = el.dataset.gsap;
+    el.appendChild(s);
+    return s;
+  });
+  let on = false;
+  btn.addEventListener("click", () => {
+    on = !on;
+    btn.setAttribute("aria-pressed", on);
+    document.body.classList.toggle("anno-on", on);
+    gsap.fromTo(annos, { autoAlpha: on ? 0 : 1, y: on ? 8 : 0 }, { autoAlpha: on ? 1 : 0, y: on ? 0 : 8, stagger: .03, duration: D(.3) });
+    gsap.to(btn, { duration: D(.5), scrambleText: { text: on ? "Ocultar anotaciones" : "Ver anotaciones GSAP", chars: "lowerCase" } });
+  });
+}
+</script>
+</body>
+</html>
