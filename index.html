@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
-/* Sin `transition` ni `@keyframes`: todo el movimiento es GSAP. */
+/* Sin `transition` ni `@keyframes`: todo el movimiento es GSAP o anime.js. */
 :root{
   --bg:#f7f5f0; --white:#ffffff; --soft:#efece4; --tint:#e8efe9;
   --ink:#16201b; --text:#3d4642; --muted:#6b736f;
@@ -252,6 +252,34 @@ h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08
 [data-gsap]{position:relative}
 .anno{position:absolute;left:8px;top:8px;z-index:40;background:var(--copper);color:#fff;font:500 11px/1.3 var(--mono);padding:4px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;visibility:hidden;text-transform:none;letter-spacing:0}
 body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
+.btn > .anno{position:absolute;z-index:40}
+.anno--anime{background:var(--anime)}
+.anno--2{top:auto;bottom:8px}
+body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
+
+/* ---------- anime.js ---------- */
+:root{--anime:#c2185b}
+/* barra de progreso de lectura */
+.progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.progress i{display:block;height:100%;background:var(--copper);transform-origin:left;transform:scaleX(0)}
+/* botones magnéticos: el wrapper amplía la zona de atracción */
+.magnet{position:relative;display:inline-block;padding:14px 6px;margin:-14px -6px}
+/* granos que se lanzan en el escenario de la tienda */
+.toss{position:absolute;inset:0;z-index:2;pointer-events:none}
+.toss__bean{position:absolute;width:30px;pointer-events:auto;cursor:grab;touch-action:none}
+.toss__bean svg{width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.28))}
+/* granos de la explosión */
+.burst{position:fixed;z-index:155;width:14px;margin:-10px 0 0 -7px;pointer-events:none}
+.burst svg{width:100%;height:auto}
+/* retícula de granos en la banda de suscripción */
+.grains{position:absolute;inset:0;display:grid;z-index:0;pointer-events:none}
+.grains i{place-self:center;width:6px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}
+.cta-band > div:not(.grains),.cta-band > form{position:relative;z-index:1}
+/* palabra gigante del footer con ejes variables */
+.wordmark{position:relative;padding:56px 0 18px;border-bottom:1px solid rgba(255,255,255,.12);user-select:none}
+.wordmark__txt{font-size:clamp(72px,17vw,250px);line-height:1;color:#2b5a42;letter-spacing:-.01em}
+.wordmark__txt > [data-word]{display:flex !important;justify-content:space-between}
+.wm-c{--wd:80;--wg:300;display:inline-block;font-variation-settings:"wdth" var(--wd),"wght" var(--wg)}
 </style>
 </head>
 <body>
@@ -286,6 +314,7 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
       </a>
     </div>
   </div>
+  <div class="progress" aria-hidden="true" data-anime="onScroll con sync"><i></i></div>
 </header>
 
 <main id="top">
@@ -296,9 +325,9 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
         <span class="eyebrow">Tostadores de especialidad desde 2014</span>
         <h1 class="hero__title">Café de origen único, <em>tostado cada semana.</em></h1>
         <p class="lead">Abastecemos hogares, cafeterías y oficinas con café de una sola finca en Cerro Ánimas. Trazable desde la mata hasta tu <span class="typed">oficina</span><span class="caret">|</span></p>
-        <div class="hero__ctas">
-          <a href="#tienda" class="btn"><span class="btn__fill"></span><span>Comprar café</span></a>
-          <a href="#contacto" class="btn btn--ghost"><span class="btn__fill"></span><span>Hablar con ventas</span></a>
+        <div class="hero__ctas" data-anime="createAnimatable · botones magnéticos">
+          <span class="magnet"><a href="#tienda" class="btn"><span class="btn__fill"></span><span>Comprar café</span></a></span>
+          <span class="magnet"><a href="#contacto" class="btn btn--ghost"><span class="btn__fill"></span><span>Hablar con ventas</span></a></span>
         </div>
         <div class="stats">
           <div class="stat"><strong data-count="14">14</strong><span>familias productoras</span></div>
@@ -439,6 +468,13 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
             <div class="shadow"></div>
           </div>
           <div class="stage__bottom"><span>Finca El Cedral</span><span class="stage__process">Lavado</span></div>
+          <div class="toss" data-anime="createDraggable · granos que se lanzan">
+            <span class="toss__bean" style="left:9%;top:24%" data-cursor="Lánzame"></span>
+            <span class="toss__bean" style="left:83%;top:19%" data-cursor="Lánzame"></span>
+            <span class="toss__bean" style="left:13%;top:66%" data-cursor="Lánzame"></span>
+            <span class="toss__bean" style="left:80%;top:60%" data-cursor="Lánzame"></span>
+            <span class="toss__bean" style="left:88%;top:40%" data-cursor="Lánzame"></span>
+          </div>
         </div>
 
         <form class="order" novalidate>
@@ -496,7 +532,7 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
             </div>
           </div>
 
-          <button type="submit" class="btn add" data-gsap="MotionPathPlugin y ScrambleText"><span class="btn__fill"></span><span class="add__label">Agregar al pedido</span></button>
+          <button type="submit" class="btn add" data-gsap="MotionPathPlugin y ScrambleText" data-anime="keyframes · utils.random · explosión de granos"><span class="btn__fill"></span><span class="add__label">Agregar al pedido</span></button>
         </form>
       </div>
     </div>
@@ -534,6 +570,7 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
   <!-- CTA -->
   <div class="wrap" id="contacto">
     <div class="cta-band" data-gsap="keyframes · DrawSVG · ScrambleText">
+      <div class="grains" aria-hidden="true" data-anime="stagger con grid · onda al pasar y al hacer clic"></div>
       <div>
         <h2 data-split>Recibe el aviso de cada tueste</h2>
         <p>Un correo por semana con el lote disponible, notas de cata y precio. Sin publicidad.</p>
@@ -560,7 +597,8 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
       <div><h4>Clientes</h4><ul><li><a class="roll" href="#tienda">Tienda</a></li><li><a class="roll" href="#contacto">Planes para empresas</a></li><li><a class="roll" href="#preguntas">Preguntas</a></li></ul></div>
       <div><h4>Contacto</h4><ul><li>hola@bruma.cafe</li><li>Cerro Ánimas</li><li>Lunes a viernes, 8:00 a 17:00</li></ul></div>
     </div>
-    <div class="foot__base"><span>© 2026 BRUMA Tostadores. Marca ficticia para demostración.</span><span>Fotos de <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a> con licencia libre</span><span>Animaciones con GSAP 3.13</span></div>
+    <div class="wordmark" aria-hidden="true" data-anime="splitText · onScroll · createAnimatable con ejes variables"><div class="wordmark__txt">BRUMA</div></div>
+    <div class="foot__base"><span>© 2026 BRUMA Tostadores. Marca ficticia para demostración.</span><span>Fotos de <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a> con licencia libre</span><span>Animaciones con GSAP 3.13 y anime.js 5</span></div>
   </div>
 </footer>
 
@@ -569,7 +607,7 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
   <div class="toast__body"></div>
 </div>
 
-<button class="anno-toggle" aria-pressed="false">Ver anotaciones GSAP</button>
+<button class="anno-toggle" aria-pressed="false">Ver anotaciones</button>
 
 <!-- GSAP 3.13: todos los plugins son gratuitos -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -584,6 +622,10 @@ body.anno-on [data-gsap]{outline:1px dashed var(--copper);outline-offset:6px}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/DrawSVGPlugin.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+
+<!-- anime.js 5: primero la copia de npm; si no hay node_modules, el CDN -->
+<script src="node_modules/animejs/dist/bundles/anime.umd.min.js"></script>
+<script>window.anime || document.write('<script src="https://cdn.jsdelivr.net/npm/animejs@5.0.1/dist/bundles/anime.umd.min.js"><\/script>')</script>
 
 <script>
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin, TextPlugin, Draggable,
@@ -610,6 +652,7 @@ const state = { coffee: 0, grind: "Grano", size: "250 g", mult: 1, qty: 1, cart:
 document.fonts.ready.then(() => {
   rollLinks(); buttons(); hero(); mosaic(); clients(); finca(); mist(); gallery(); shop();
   people(); faq(); newsletter(); footer(); scrambles(); headings();
+  animeFx();   // efectos con anime.js (más abajo)
   cursorLabel(); anchors(); annotations();
 });
 
@@ -982,7 +1025,9 @@ function addToBag() {
     .to(label, { duration: D(.5), scrambleText: { text: "Agregado al pedido", chars: "lowerCase", speed: .6 } }, 0)
     .to(label, { duration: D(.5), scrambleText: { text: "Agregar al pedido", chars: "lowerCase", speed: .6 } }, "+=1.4");
 
+  beanBurst(btn, 16, 1);                      // anime.js: los granos saltan del botón
   const done = () => {
+    beanBurst($(".cart"), 9, .55);            // y otros pocos al llegar al carrito
     state.cart += state.qty;
     roll($(".cart__count"), state.cart, 1);
     gsap.fromTo(".cart", { scale: 1.12 }, { scale: 1, duration: D(.6), ease: "back.out(3)" });
@@ -1141,8 +1186,8 @@ function cursorLabel() {
   const y = gsap.quickTo(c, "y", { duration: .35, ease: "power3" });
   addEventListener("pointermove", e => { x(e.clientX + 16); y(e.clientY + 18); });
   $$("[data-cursor]").forEach(el => {
-    el.addEventListener("pointerenter", () => { c.textContent = el.dataset.cursor; gsap.to(c, { autoAlpha: 1, scale: 1, duration: D(.25) }); });
-    el.addEventListener("pointerleave", () => gsap.to(c, { autoAlpha: 0, scale: .7, duration: D(.2) }));
+    el.addEventListener("pointerenter", () => { c.textContent = el.dataset.cursor; gsap.to(c, { autoAlpha: 1, scale: 1, duration: D(.25), overwrite: true }); });
+    el.addEventListener("pointerleave", () => gsap.to(c, { autoAlpha: 0, scale: .7, duration: D(.2), overwrite: true }));
   });
 }
 
@@ -1157,22 +1202,191 @@ function anchors() {
 
 function annotations() {
   const btn = $(".anno-toggle");
-  const annos = $$("[data-gsap]").map(el => {
+  const make = (el, text, cls) => {
     const s = document.createElement("span");
-    s.className = "anno";
+    s.className = "anno " + cls;
     s.setAttribute("aria-hidden", "true");
-    s.textContent = el.dataset.gsap;
+    s.textContent = text;
     el.appendChild(s);
     return s;
-  });
+  };
+  const annos = [
+    ...$$("[data-gsap]").map(el => make(el, "GSAP · " + el.dataset.gsap, "")),
+    ...$$("[data-anime]").map(el => make(el, "anime.js · " + el.dataset.anime, "anno--anime" + (el.dataset.gsap ? " anno--2" : "")))
+  ];
   let on = false;
   btn.addEventListener("click", () => {
     on = !on;
     btn.setAttribute("aria-pressed", on);
     document.body.classList.toggle("anno-on", on);
     gsap.fromTo(annos, { autoAlpha: on ? 0 : 1, y: on ? 8 : 0 }, { autoAlpha: on ? 1 : 0, y: on ? 0 : 8, stagger: .03, duration: D(.3) });
-    gsap.to(btn, { duration: D(.5), scrambleText: { text: on ? "Ocultar anotaciones" : "Ver anotaciones GSAP", chars: "lowerCase" } });
+    gsap.to(btn, { duration: D(.5), scrambleText: { text: on ? "Ocultar anotaciones" : "Ver anotaciones", chars: "lowerCase" } });
   });
+}
+
+/* =================================================================
+   ANIME.JS
+   GSAP sigue moviendo todo lo de arriba. anime.js solo anima
+   elementos nuevos (o envoltorios), así ninguna propiedad tiene
+   dos motores escribiendo a la vez.
+   ================================================================= */
+const BEAN = `<svg viewBox="0 0 20 28" aria-hidden="true"><ellipse cx="10" cy="14" rx="9" ry="13" fill="#6b4226"/><path d="M10 2.5c-4.5 6-4.5 17 0 23" stroke="#3a2314" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+
+function animeFx() {
+  if (!window.anime) return console.warn("anime.js no cargó: los efectos extra quedan desactivados.");
+  readingProgress();
+  magnets();
+  tossBeans();
+  grainGrid();
+  wordmark();
+}
+
+// Barra de progreso: la animación no tiene tiempo, la conduce el scroll
+function readingProgress() {
+  const { animate, onScroll } = anime;
+  animate(".progress i", {
+    scaleX: [0, 1], ease: "linear",
+    autoplay: onScroll({ target: document.body, enter: "top top", leave: "bottom bottom", sync: true })
+  });
+}
+
+// Botones que se acercan al cursor; la etiqueta se mueve un poco más (profundidad)
+function magnets() {
+  if (!FINE || RM) return;
+  const { createAnimatable } = anime;
+  $$(".magnet").forEach(m => {
+    const btn = m.firstElementChild, label = btn.lastElementChild;
+    const b = createAnimatable(btn, { x: 450, y: 450, ease: "out(3)" });
+    const l = createAnimatable(label, { x: 550, y: 550, ease: "out(3)" });
+    m.addEventListener("pointermove", e => {
+      const r = m.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      b.x(dx * .28); b.y(dy * .38);
+      l.x(dx * .14); l.y(dy * .2);
+    });
+    m.addEventListener("pointerleave", () => {
+      b.x(0, 900, "outElastic(1, .45)"); b.y(0, 900, "outElastic(1, .45)");
+      l.x(0, 1000, "outElastic(1, .45)"); l.y(0, 1000, "outElastic(1, .45)");
+    });
+  });
+}
+
+// Granos que se pueden agarrar y lanzar dentro del escenario de la tienda
+function tossBeans() {
+  const { createDraggable, animate, spring, utils } = anime;
+  $$(".toss__bean").forEach((bean, i) => {
+    bean.innerHTML = BEAN;
+    const svg = $("svg", bean);
+    utils.set(svg, { rotate: utils.random(-60, 60) });
+    if (!RM) animate(svg, { y: [-5, 5], duration: utils.random(1600, 2400), delay: i * 180, loop: true, alternate: true, ease: "inOutSine" });
+    createDraggable(bean, {
+      container: ".shop__stage", containerPadding: 10,
+      releaseStiffness: 60, releaseDamping: 9,
+      cursor: { onHover: "grab", onGrab: "grabbing" },
+      onGrab: () => animate(svg, { scale: 1.35, duration: 450, ease: spring({ bounce: .5, duration: 300 }) }),
+      onRelease: d => {
+        const v = utils.clamp(d.velocity * 120, -720, 720) || 180;
+        animate(svg, { scale: 1, rotate: `+=${v}`, duration: 900, ease: "outQuart" });
+      }
+    });
+  });
+}
+
+// Granos que saltan de un elemento: suben, caen con "gravedad" y se desvanecen
+function beanBurst(from, n = 14, power = 1) {
+  if (!window.anime || RM) return;
+  const { animate, utils } = anime;
+  const r = from.getBoundingClientRect();
+  const beans = Array.from({ length: n }, () => {
+    const b = document.createElement("span");
+    b.className = "burst";
+    b.innerHTML = BEAN;
+    b.style.left = r.left + r.width / 2 + "px";
+    b.style.top = r.top + r.height / 2 + "px";
+    document.body.appendChild(b);
+    return b;
+  });
+  animate(beans, {
+    x: { to: () => utils.random(-170, 170) * power, duration: 1100, ease: "outQuad" },
+    y: [
+      { to: () => utils.random(-230, -90) * power, duration: 420, ease: "outQuad" },
+      { to: () => utils.random(140, 320) * power, duration: 680, ease: "inQuad" }
+    ],
+    rotate: { to: () => utils.random(-540, 540), duration: 1100, ease: "outQuad" },
+    scale: [{ from: 0, to: () => utils.random(.7, 1.3, 2), duration: 220, ease: "outBack(3)" }],
+    opacity: { to: 0, delay: 760, duration: 340, ease: "linear" },
+    onComplete: () => beans.forEach(b => b.remove())
+  });
+}
+
+// Retícula de granos en la banda verde: ondas con stagger en grid
+function grainGrid() {
+  const { animate, stagger, onScroll, utils } = anime;
+  const band = $(".cta-band"), box = $(".grains"), CELL = 30;
+  let dots = [], cols = 0, rows = 0, last = -1, lastT = 0;
+
+  const build = () => {
+    const w = band.offsetWidth, h = band.offsetHeight;
+    const c = Math.ceil(w / CELL), rw = Math.ceil(h / CELL);
+    if (c === cols && rw === rows) return;
+    cols = c; rows = rw;
+    $$("i", box).forEach(d => d.remove());
+    box.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    box.style.gridTemplateRows = `repeat(${rows},1fr)`;
+    const frag = document.createDocumentFragment();
+    for (let k = 0; k < cols * rows; k++) frag.appendChild(document.createElement("i"));
+    box.prepend(frag);
+    dots = $$("i", box);
+  };
+  const ripple = (from, strong) => {
+    if (RM || !dots.length) return;
+    animate(dots, {
+      scale: [{ to: strong ? 2 : 1.6, duration: 260, ease: "outSine" }, { to: 1, duration: 700, ease: "inOutQuad" }],
+      backgroundColor: [{ to: strong ? "rgba(231,168,115,.6)" : "rgba(255,255,255,.4)", duration: 260 }, { to: "rgba(255,255,255,.14)", duration: 700 }],
+      delay: stagger(strong ? 34 : 24, { grid: [cols, rows], from })
+    });
+  };
+  const cellAt = e => {
+    const r = band.getBoundingClientRect();
+    const c = utils.clamp(Math.floor((e.clientX - r.left) / (r.width / cols)), 0, cols - 1);
+    const rw = utils.clamp(Math.floor((e.clientY - r.top) / (r.height / rows)), 0, rows - 1);
+    return rw * cols + c;
+  };
+
+  build();
+  addEventListener("resize", () => { clearTimeout(build.t); build.t = setTimeout(build, 200); });
+  band.addEventListener("pointermove", e => {
+    const i = cellAt(e), now = performance.now();
+    if (i === last || now - lastT < 450) return;
+    last = i; lastT = now;
+    ripple(i, false);
+  });
+  band.addEventListener("pointerdown", e => { if (!e.target.closest("form")) ripple(cellAt(e), true); });
+  // al entrar en pantalla, una onda desde el centro
+  onScroll({ target: band, onEnter: () => ripple("center", true) });
+}
+
+// "BRUMA" gigante: las letras suben al entrar y se ensanchan cerca del cursor
+function wordmark() {
+  const { splitText, animate, createAnimatable, onScroll, stagger, spring } = anime;
+  const box = $(".wordmark"), { chars } = splitText(".wordmark__txt", { chars: { class: "wm-c", wrap: "clip" } });
+  if (RM) return;
+  animate(chars, {
+    y: ["105%", "0%"], delay: stagger(70), ease: spring({ bounce: .3, duration: 700 }),
+    autoplay: onScroll({ target: box })
+  });
+  if (!FINE) return;
+  const anims = chars.map(c => createAnimatable(c, { "--wd": 600, "--wg": 600, ease: "out(3)" }));
+  $(".foot").addEventListener("pointermove", e => {
+    chars.forEach((c, i) => {
+      const r = c.getBoundingClientRect();
+      const d = Math.abs(e.clientX - (r.left + r.width / 2)) + Math.abs(e.clientY - (r.top + r.height / 2)) * .5;
+      const s = Math.max(0, 1 - d / 420);          // 1 justo encima, 0 lejos
+      anims[i]["--wd"](80 + s * 45);               // ancho 80 → 125
+      anims[i]["--wg"](300 + s * 600);             // peso 300 → 900
+    });
+  });
+  $(".foot").addEventListener("pointerleave", () => anims.forEach(a => { a["--wd"](80, 900); a["--wg"](300, 900); }));
 }
 </script>
 </body>

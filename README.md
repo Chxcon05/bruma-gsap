@@ -1,10 +1,12 @@
-# BRUMA · Landing con GSAP
+# BRUMA · Landing con GSAP y anime.js
 
-Landing page de una marca ficticia de café (BRUMA Tostadores) hecha para practicar animaciones con [GSAP 3.13](https://gsap.com/). Todo el movimiento está hecho con GSAP: el CSS no tiene `transition` ni `@keyframes`.
+Landing page de una marca ficticia de café (BRUMA Tostadores) hecha para practicar animaciones con [GSAP 3.13](https://gsap.com/) y [anime.js 5](https://animejs.com/). Todo el movimiento lo hacen esas dos librerías: el CSS no tiene `transition` ni `@keyframes`.
 
 ## Cómo verla
 
 Abre `index.html` en el navegador. Necesita internet porque GSAP y las fuentes se cargan desde un CDN.
+
+anime.js se carga desde `node_modules` (corre `npm install` una vez). Si esa carpeta no existe, la página lo trae del CDN de jsDelivr.
 
 ## Qué usa de GSAP
 
@@ -22,7 +24,22 @@ Abre `index.html` en el navegador. Necesita internet porque GSAP y las fuentes s
 | `quickTo` | Parallax del mosaico, foto que sigue al mouse, inclinación 3D |
 | `ScrollToPlugin` | Navegación a secciones |
 
-El botón **Ver anotaciones GSAP** (abajo a la derecha) marca en la página qué API mueve cada parte.
+## Qué usa de anime.js
+
+anime.js solo anima elementos nuevos o envoltorios, para que ninguna propiedad tenga dos librerías escribiéndola a la vez.
+
+| API | Dónde |
+|---|---|
+| `onScroll` con `sync` | Barra de progreso de lectura bajo el menú |
+| `createAnimatable` | Botones del hero que se acercan al cursor (magnéticos) |
+| `createDraggable` + `spring` | Granos de café que se agarran y se lanzan en el escenario de la tienda |
+| keyframes + `utils.random` | Explosión de granos al agregar al pedido y al llegar al carrito |
+| `stagger` con `grid` | Retícula de granos en la banda de suscripción: onda al pasar el mouse y al hacer clic |
+| `splitText` + `onScroll` + `createAnimatable` | "BRUMA" gigante del footer: las letras suben al entrar y se ensanchan y engrosan cerca del cursor (ejes variables de Archivo) |
+
+El botón **Ver anotaciones** (abajo a la derecha) marca en la página qué API mueve cada parte: cobre para GSAP, magenta para anime.js.
+
+Con "reducir movimiento" activado en el sistema, los efectos decorativos se desactivan.
 
 ## Fotos
 
