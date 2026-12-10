@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
 /* Sin `transition` ni `@keyframes`: todo el movimiento es GSAP o anime.js. */
@@ -35,12 +36,6 @@ h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08
 .h2{font-size:clamp(32px,3.6vw,52px);margin:0 0 18px}
 .line-mask{overflow:hidden}
 
-/* ---------- Barra superior ---------- */
-.topbar{background:var(--green2);color:#dfe8e2;font-size:13px}
-.topbar .wrap{display:flex;justify-content:space-between;gap:20px;padding:9px 0}
-.topbar strong{color:#fff;font-weight:600}
-@media (max-width:760px){.topbar .hide-sm{display:none}}
-
 /* ---------- Header ---------- */
 /* el header es solo una franja sticky; la caja visible abraza su contenido */
 .head{position:sticky;top:14px;z-index:50;display:flex;justify-content:center;margin-top:14px;pointer-events:none}
@@ -65,50 +60,32 @@ h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08
 .btn--sm{padding:10px 18px;font-size:14px}
 
 /* ---------- Hero ---------- */
-/* dos columnas: texto a la izquierda, bento a la derecha */
-.hero{padding:40px 0 88px}
-.hero > .wrap{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:56px;align-items:center}
-.hero__copy{display:flex;flex-direction:column;align-items:flex-start;gap:32px}
-.hero__title{font-size:clamp(52px,6.6vw,108px);line-height:.92;letter-spacing:-.035em;font-weight:700;color:var(--ink)}
-.hero__brand{display:block;color:var(--green);font-weight:850;letter-spacing:.01em;font-variation-settings:"wdth" 112}
-.hero__ctas{display:flex;gap:12px;flex-wrap:wrap}
-.hero__ctas:empty{display:none}
-
-/* bento: cada foto lleva un degradado oscuro abajo para que el texto se lea */
-.bento{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,minmax(140px,19vh));gap:10px}
-.tile{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--soft);isolation:isolate}
+/* el hero entero es un bento de fotos; un degradado crema al centro deja leer el título */
+.hero{position:relative;height:max(560px,calc(100svh - 74px));padding:10px 10px 0;overflow:hidden}
+.bento{height:100%;display:grid;gap:10px;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);
+  grid-template-areas:"a a b c d d" "a a e e d d" "f g e e h i" "f g j j k i"}
+.tile{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--soft);isolation:isolate;margin:0}
 .tile img{position:absolute;left:0;top:-8%;height:116%}
-.tile::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(14,24,19,0) 42%,rgba(14,24,19,.62) 100%),radial-gradient(120% 90% at 50% 40%,transparent 60%,rgba(14,24,19,.22))}
-/* 3 columnas x 4 filas:  A A B / A A C / D E C / F G G */
-.tile--a{grid-column:1 / 3;grid-row:1 / 3}
-.tile--b{grid-column:3;grid-row:1}
-.tile--c{grid-column:3;grid-row:2 / 4}
-.tile--d{grid-column:1;grid-row:3}
-.tile--e{grid-column:2;grid-row:3}
-.tile--f{grid-column:1;grid-row:4}
-.tile--g{grid-column:2 / 4;grid-row:4}
-.tile figcaption{position:absolute;left:16px;bottom:14px;right:16px;z-index:2;color:#fff;font-size:14px;font-weight:600;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.25)}
-.tile figcaption small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;letter-spacing:.06em;opacity:.8}
-.roast-card{position:absolute;left:14px;bottom:14px;z-index:3;width:min(260px,calc(100% - 28px));background:var(--white);border-radius:10px;box-shadow:var(--shadow);padding:14px 16px;visibility:hidden}
-.roast-card small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
-.roast-card strong{display:block;font-size:19px;color:var(--ink);margin:2px 0 10px}
-.bar{height:5px;border-radius:5px;background:var(--soft);overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:var(--green);transform-origin:left;transform:scaleX(.72)}
-.roast-card p{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.4}
-/* pantallas medianas: el texto arriba y el bento debajo, a todo el ancho */
-@media (max-width:1024px){
-  .hero > .wrap{grid-template-columns:1fr;gap:32px}
-  .bento{grid-template-rows:repeat(4,170px)}
-}
-@media (max-width:860px){
-  .bento{grid-template-columns:1fr 1fr;grid-template-rows:260px repeat(4,170px)}
-  .tile--a{grid-column:1 / 3;grid-row:1}
-  .tile--b{grid-column:1;grid-row:2}
-  .tile--c{grid-column:2;grid-row:2 / 4}
-  .tile--d{grid-column:1;grid-row:3}
-  .tile--e{grid-column:1;grid-row:4}
-  .tile--f{grid-column:2;grid-row:4}
-  .tile--g{grid-column:1 / 3;grid-row:5}
+.tile--a{grid-area:a}.tile--b{grid-area:b}.tile--c{grid-area:c}.tile--d{grid-area:d}.tile--e{grid-area:e}.tile--f{grid-area:f}
+.tile--g{grid-area:g}.tile--h{grid-area:h}.tile--i{grid-area:i}.tile--j{grid-area:j}.tile--k{grid-area:k}
+/* el fade: un óvalo crema detrás del título y otro que funde el borde inferior con la página */
+.hero__fade{position:absolute;inset:0;z-index:2;pointer-events:none;background:
+  radial-gradient(ellipse 44% 40% at 50% 50%,var(--bg) 0%,rgba(247,245,240,.94) 38%,rgba(247,245,240,.6) 64%,rgba(247,245,240,0) 100%),
+  linear-gradient(180deg,rgba(247,245,240,0) 72%,var(--bg) 100%)}
+/* `.hero >` gana a la regla [data-gsap]{position:relative} de las anotaciones */
+.hero > .hero__copy{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;text-align:center;pointer-events:none}
+.hero__title{font-size:clamp(56px,8vw,136px);line-height:.92;letter-spacing:-.035em;font-weight:700;color:var(--ink)}
+.hero__brand{display:block;color:var(--green);font-weight:850;letter-spacing:.01em;font-variation-settings:"wdth" 112}
+.hero__ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+.hero__ctas:empty{display:none}
+/* móvil: 3 columnas y 6 filas, y un óvalo más ancho para el título */
+@media (max-width:760px){
+  .hero{padding:8px 8px 0}
+  .bento{gap:8px;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,1fr);
+    grid-template-areas:"a a b" "a a c" "d e c" "f e g" "f h i" "j j k"}
+  .hero__fade{background:
+    radial-gradient(ellipse 80% 30% at 50% 50%,var(--bg) 0%,rgba(247,245,240,.94) 40%,rgba(247,245,240,.6) 66%,rgba(247,245,240,0) 100%),
+    linear-gradient(180deg,rgba(247,245,240,0) 76%,var(--bg) 100%)}
 }
 
 /* ---------- Clientes ---------- */
@@ -133,15 +110,20 @@ h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08
 .mist__text{position:absolute;left:48px;bottom:44px;right:48px;z-index:1;color:#fff;max-width:720px}
 .mist__text h3{color:#fff;font-size:clamp(30px,3.6vw,54px)}
 
-/* overflow-anchor:none: el texto que corre por la curva cambia de caja con el scroll;
-   si el navegador lo toma como ancla, corrige el scroll y entra en un bucle de saltos */
-.topo-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:28px;overflow-anchor:none}
+.topo-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:28px;margin-top:28px}
 .topo-card__head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px;font-family:var(--mono);font-size:13px;color:var(--muted)}
 .topo-card__head strong{font-family:var(--sans);font-size:17px;color:var(--ink);font-weight:650}
-.topo{width:100%;height:auto;overflow:hidden;border-radius:8px;background:#fbfaf6}
-.topo .c{fill:none;stroke:#9aa49e;stroke-width:.9;opacity:.65;vector-effect:non-scaling-stroke;stroke-linecap:round}
-.topo .c--index{stroke:var(--green);stroke-width:1.5;opacity:1}
-.topo text{font-family:var(--mono);font-size:13px;letter-spacing:1px;fill:var(--green)}
+/* mapa real de OpenTopoMap con Leaflet; isolation encierra los z-index de Leaflet (hasta 1000) para que no tapen el header */
+.topo{height:clamp(380px,48vw,560px);border-radius:8px;overflow:hidden;isolation:isolate;background:#e9e6dc;font-family:var(--sans)}
+.topo .leaflet-tile-pane{filter:saturate(.8) sepia(.06)}
+.topo .leaflet-control-zoom{border:1px solid var(--border);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+.topo .leaflet-control-zoom a{width:36px;height:36px;line-height:36px;color:var(--ink);font-weight:500}
+.topo .leaflet-control-attribution{font-size:11px;background:rgba(255,255,255,.85)}
+.pin{position:relative;width:0;height:0}
+.pin__dot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--copper);border:3px solid #fff;box-shadow:0 2px 10px rgba(22,32,27,.35)}
+.pin__ring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:2px solid var(--copper);opacity:0}
+.pin__label{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);white-space:nowrap;background:var(--green);color:#fff;font:600 13px/1 var(--sans);padding:9px 12px;border-radius:6px;box-shadow:var(--shadow)}
+.pin__label small{display:block;font:400 11px/1 var(--mono);opacity:.8;margin-top:5px}
 .topo-legend{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
 
 /* ---------- Proceso ---------- */
@@ -230,15 +212,16 @@ h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08
 @media (max-width:860px){.faq .wrap{grid-template-columns:1fr;gap:20px}}
 
 /* ---------- CTA + Footer ---------- */
-/* suscripción: primera franja del footer, con granos cayendo detrás */
+/* suscripción: primera franja del footer */
 .news-band{position:relative;overflow:hidden;background:var(--green);color:#fff;padding:96px 0 88px}
-.news-band__inner{position:relative;z-index:1;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
+.news-band__inner{position:relative;z-index:3;display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
 .news-band h2{color:#fff;font-size:clamp(30px,3.4vw,48px)}
 .news-band p{color:rgba(255,255,255,.8);margin-top:10px;max-width:460px}
-.beans{position:absolute;inset:0;z-index:0;pointer-events:none}
+/* granos que caen por todo el footer: encima de los fondos (z 1), debajo del texto (z 3) */
+.beans{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .beans span{position:absolute;top:0}
 .beans svg{width:100%;height:auto}
-.news-band::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 120% at 15% 50%,rgba(31,77,54,.85),rgba(31,77,54,0) 70%)}
+.news-band::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(70% 120% at 15% 50%,rgba(31,77,54,.85),rgba(31,77,54,0) 70%)}
 .news__row{display:flex;gap:8px;background:#fff;border-radius:10px;padding:6px}
 .news__row input{flex:1;min-width:0;border:0;outline:0;padding:0 12px;font-size:16px;color:var(--ink);background:none}
 .news__check{width:16px;height:16px}
@@ -246,7 +229,8 @@ h1,h2,h3{color:var(--ink);font-weight:650;letter-spacing:-.02em;line-height:1.08
 .news__msg{margin-top:10px;min-height:1.5em;font-size:14px;color:rgba(255,255,255,.85)}
 @media (max-width:860px){.news-band__inner{grid-template-columns:1fr;gap:28px}.news-band{padding:72px 0 64px}}
 
-.foot{background:var(--green2);color:#c9d6ce;padding:0 0 28px;font-size:15px}
+.foot{position:relative;isolation:isolate;overflow:hidden;background:var(--green2);color:#c9d6ce;padding:0 0 28px;font-size:15px}
+.foot > .wrap{position:relative;z-index:3}
 .foot__grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding:72px 0 48px;border-bottom:1px solid rgba(255,255,255,.12)}
 .foot .logo{color:#fff;margin-bottom:14px}
 .foot .logo svg{color:#9cc5ad}
@@ -293,13 +277,6 @@ body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
 <div class="cursor" aria-hidden="true"></div>
 <div class="peek" aria-hidden="true"><img alt=""></div>
 
-<div class="topbar">
-  <div class="wrap">
-    <span>Tueste <strong data-scramble>Nº 148</strong> disponible. Envío gratis en pedidos desde $40.</span>
-    <span class="hide-sm">Atención a empresas: lunes a viernes, 8:00 a 17:00</span>
-  </div>
-</div>
-
 <header class="head">
   <div class="head__box">
     <a href="#top" class="logo" aria-label="BRUMA, inicio">
@@ -323,28 +300,25 @@ body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
 <main id="top">
   <!-- HERO -->
   <section class="hero">
-    <div class="wrap">
-      <div class="hero__copy" data-gsap="SplitText por líneas">
-        <h1 class="hero__title">Café tostado <span class="hero__brand">BRUMA</span></h1>
-        <div class="hero__ctas" data-anime="createAnimatable · botones magnéticos">
-        </div>
-      </div>
+    <div class="bento" data-gsap="clipPath escalonado · parallax">
+      <figure class="tile tile--a" data-depth="1"><img src="img/lote-nubes.jpg" alt="Hileras de cafetos en una ladera con montañas al fondo"></figure>
+      <figure class="tile tile--b" data-depth="1.6"><img src="img/cereza-poas.jpg" alt="Cerezas de café maduras en la rama, en las faldas del Poás"></figure>
+      <figure class="tile tile--c" data-depth="1.4"><img src="img/taza.jpg" alt="Agua caliente cayendo sobre café molido en un filtro"></figure>
+      <figure class="tile tile--d" data-depth="1.1"><img src="img/niebla.jpg" alt="Ladera de bosque cubierta de niebla"></figure>
+      <figure class="tile tile--e" data-depth="1.5"><img src="img/hero-tostado.jpg" alt="Granos recién tostados cayendo a la bandeja mientras una mano los remueve con una pala"></figure>
+      <figure class="tile tile--f" data-depth="1.3"><img src="img/tostador-mano.jpg" alt="Mano junto a la bandeja de enfriamiento de un tostador lleno de granos"></figure>
+      <figure class="tile tile--g" data-depth="1.9"><img src="img/lote-guarumo.jpg" alt="Manos sosteniendo racimos de cereza de café en la planta"></figure>
+      <figure class="tile tile--h" data-depth="1.8"><img src="img/hero-saco.jpg" alt="Granos de café en un saco de yute"></figure>
+      <figure class="tile tile--i" data-depth="1.2"><img src="img/lote-quebrada.jpg" alt="Racimo de cerezas rojas y verdes entre hojas de cafeto"></figure>
+      <figure class="tile tile--j" data-depth="1.2"><img src="img/lote-cedral.jpg" alt="Cafetos en flor con montañas al fondo"></figure>
+      <figure class="tile tile--k" data-depth="1.7"><img src="img/verde-tostado.jpg" alt="Granos tostados arriba y granos verdes abajo, separados por una tabla de madera"></figure>
+    </div>
 
-      <div class="bento" data-gsap="clipPath escalonado · tarjeta en hover · parallax">
-        <figure class="tile tile--a" data-depth="1"><img src="img/lote-nubes.jpg" alt="Hileras de cafetos en una ladera con montañas al fondo"><figcaption><small>10°05′54″ N · 84°12′43″ O</small>Finca El Cedral, 1.390 m</figcaption></figure>
-        <figure class="tile tile--b" data-depth="1.6"><img src="img/cereza-poas.jpg" alt="Cerezas de café maduras en la rama, en las faldas del Poás"><figcaption>Cereza madura</figcaption></figure>
-        <figure class="tile tile--c" data-depth="1.3"><img src="img/tostador-mano.jpg" alt="Mano junto a la bandeja de enfriamiento de un tostador lleno de granos"></figure>
-        <figure class="tile tile--d" data-depth="1.9"><img src="img/verde-tostado.jpg" alt="Granos tostados arriba y granos verdes abajo, separados por una tabla de madera"><figcaption>Verde y tostado</figcaption></figure>
-        <figure class="tile tile--e" data-depth="1.5"><img src="img/hero-tostado.jpg" alt="Granos recién tostados cayendo a la bandeja mientras una mano los remueve con una pala"><figcaption>Lotes de 12 kg, cada lunes</figcaption></figure>
-        <figure class="tile tile--f" data-depth="1.8"><img src="img/hero-saco.jpg" alt="Granos de café en un saco de yute"><figcaption>Puntaje SCA 87</figcaption></figure>
-        <figure class="tile tile--g" data-depth="1.2"><img src="img/lote-cedral.jpg" alt="Cafetos en flor con montañas al fondo"><figcaption>La floración de marzo anuncia la cosecha</figcaption></figure>
+    <div class="hero__fade" aria-hidden="true"></div>
 
-        <div class="roast-card">
-          <small>Próximo tueste</small>
-          <strong class="roast-card__lot">Lote Nº 148</strong>
-          <div class="bar"><i></i></div>
-          <p>Cierre de pedidos: domingo 13 de diciembre</p>
-        </div>
+    <div class="hero__copy" data-gsap="SplitText por líneas">
+      <h1 class="hero__title">Café tostado <span class="hero__brand">BRUMA</span></h1>
+      <div class="hero__ctas" data-anime="createAnimatable · botones magnéticos">
       </div>
     </div>
   </section>
@@ -393,62 +367,10 @@ body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
           <h3>La altura y la niebla hacen el trabajo lento por nosotros.</h3>
         </div>
       </div>
-      <div class="topo-card" data-gsap="DrawSVGPlugin y attr startOffset">
+      <div class="topo-card" data-gsap="Leaflet flyTo al entrar con ScrollTrigger">
         <div class="topo-card__head"><strong>Finca El Cedral</strong><span>10°05′54″ N · 84°12′43″ O · 1.390 m s. n. m.</span></div>
-        <svg class="topo" viewBox="0 0 1200 520" role="img" aria-label="Mapa topográfico real de la ladera sur del volcán Poás, con la finca marcada al centro">
-          <g class="topo__lines">
-            <path class="c c--index" data-h="1200" d="M93,520C95,518,98,510,104,506C111,502,126,498,133,498C140,497,142,501,145,504C147,508,149,517,150,520"/>
-            <path class="c" data-h="1210" d="M0,479C5,481,19,492,33,495C47,499,71,501,84,500C98,499,104,495,112,490C120,485,128,475,133,471C138,468,142,468,144,468C147,468,146,465,148,470C150,475,155,487,157,496C158,504,158,516,159,520"/>
-            <path class="c" data-h="1220" d="M0,453C6,454,25,455,36,459C47,462,58,472,66,476C74,479,79,478,84,478C89,478,85,480,96,475C106,470,135,453,147,448C160,443,165,444,170,444C175,444,174,447,175,450C176,453,178,455,177,461C176,468,170,480,168,490C166,500,165,514,164,519C164,524,167,520,167,520"/>
-            <path class="c" data-h="1230" d="M0,407C8,408,38,408,47,410C56,412,50,412,52,419C54,425,55,441,58,447C60,453,65,454,68,456C71,458,75,459,79,459C82,459,78,462,87,457C97,451,125,431,136,425C147,419,148,424,154,421C160,419,163,411,170,409C177,407,194,408,199,411C203,414,200,418,199,427C198,437,196,456,192,467C188,479,179,489,176,497C172,505,172,509,171,513C171,517,173,519,173,520"/>
-            <path class="c" data-h="1240" d="M0,384C3,384,10,385,16,385C22,384,29,380,36,380C43,379,53,383,59,382C64,381,67,376,70,375C73,374,74,374,76,375C78,376,80,379,82,381C83,384,85,386,84,390C83,394,79,401,78,407C77,413,78,421,79,425C79,430,80,431,81,433C83,435,85,436,87,436C89,436,90,436,93,433C96,429,95,423,107,415C119,406,144,389,164,381C184,374,216,368,227,369C238,370,231,379,229,387C227,395,217,405,213,419C209,432,209,457,207,467C205,477,206,473,202,479C198,484,188,492,184,499C180,506,180,516,179,520"/>
-            <path class="c c--index" data-h="1250" d="M0,373C2,373,6,374,13,372C20,370,30,368,41,362C52,356,70,344,79,339C88,334,90,332,96,332C101,332,108,334,113,336C117,339,120,342,123,347C127,352,129,361,133,365C136,368,138,371,144,370C150,369,162,362,170,360C178,357,181,359,190,357C199,355,212,351,221,346C231,341,241,331,247,328C253,326,256,329,259,331C261,334,263,337,264,341C264,345,268,343,261,356C254,369,228,402,222,419C217,435,226,445,227,453C227,460,227,460,226,464C224,469,222,472,217,479C211,485,198,495,193,502C188,509,188,517,187,520"/>
-            <path class="c" data-h="1260" d="M0,356C2,356,9,358,13,358C17,357,12,361,24,355C37,348,69,325,87,317C106,310,124,314,136,309C147,305,151,294,157,290C163,286,168,285,173,284C178,283,184,282,187,284C190,285,192,288,192,293C192,297,190,304,186,310C182,316,173,323,170,327C167,331,168,331,169,333C169,334,168,337,173,336C177,335,188,330,196,328C204,327,212,331,221,327C230,323,244,310,250,307C256,303,255,302,259,306C262,310,271,322,273,330C276,338,276,345,274,353C273,360,270,365,263,376C257,386,238,402,234,416C230,429,238,447,238,456C238,464,243,459,236,467C230,476,207,499,200,507C193,516,196,516,196,519C196,521,198,520,199,520"/>
-            <path class="c" data-h="1270" d="M0,336C0,336,-2,338,1,338C5,339,9,341,19,338C28,334,48,325,59,319C70,313,73,304,84,301C96,298,118,302,127,300C136,299,133,298,138,293C143,288,151,276,156,272C160,268,155,269,164,267C174,266,203,258,213,262C222,266,218,284,221,290C224,296,222,300,230,298C238,295,260,283,270,277C280,271,282,264,287,261C292,258,296,261,299,262C301,263,302,265,302,267C302,270,304,270,301,276C297,282,282,293,280,304C277,316,286,334,286,344C287,355,284,360,281,367C279,374,277,378,272,384C267,391,255,401,251,407C246,413,245,408,244,419C244,429,252,456,247,471C243,486,223,499,218,507C212,515,214,518,213,520"/>
-            <path class="c" data-h="1280" d="M0,284C4,285,15,285,21,287C28,290,29,298,39,297C49,296,69,283,81,282C94,281,106,290,113,291C120,293,120,293,124,291C128,290,132,289,137,281C142,274,151,255,156,249C160,243,160,245,164,245C169,245,176,250,184,247C192,245,206,233,213,231C220,229,218,230,224,234C230,239,244,255,250,259C256,263,251,264,259,260C266,256,285,244,293,235C301,225,305,208,307,201C309,194,308,197,306,193C303,189,296,183,294,179C293,174,293,171,295,167C298,163,306,158,310,156C314,155,319,157,321,159C324,161,325,161,325,167C324,173,317,186,318,196C319,206,329,218,331,227C333,236,338,237,332,250C327,263,304,292,298,304C292,316,296,315,296,321C297,328,301,335,300,344C298,354,296,366,289,379C281,391,260,409,255,419C249,429,253,429,254,439C254,448,259,468,259,476C259,483,259,478,256,483C252,487,241,496,237,501C233,506,234,510,234,513C234,516,235,519,236,520"/>
-            <path class="c" data-h="1290" d="M0,230C3,230,12,225,19,229C25,232,27,246,39,252C50,257,75,256,87,260C99,264,104,275,110,278C116,282,118,282,121,281C125,281,126,283,130,276C134,269,142,248,147,240C152,232,155,231,161,229C168,227,177,230,187,228C197,225,211,215,221,215C231,215,240,228,247,229C254,231,258,229,264,225C271,221,281,209,284,204C288,199,286,200,285,196C285,191,280,183,280,179C280,174,279,173,284,167C288,161,301,148,307,144C313,140,313,141,319,142C324,142,333,144,341,147C350,151,364,160,369,164C374,168,370,168,370,170C369,172,370,174,366,176C362,177,349,179,344,180C340,182,341,182,340,184C339,187,338,190,339,196C339,201,343,210,343,219C343,228,346,235,341,250C336,265,319,295,314,307C309,320,311,318,311,324C310,331,312,340,311,347C309,354,304,358,301,364C298,371,301,378,295,387C288,397,269,412,264,421C259,430,262,433,263,441C264,450,270,463,271,470C271,477,270,479,267,484C264,490,256,498,254,504C252,510,255,517,256,520"/>
-            <path class="c c--index" data-h="1300" d="M0,181C0,182,-3,183,1,184C6,184,20,183,27,185C34,188,36,196,41,200C47,205,53,210,61,212C70,214,85,211,90,212C95,213,92,211,93,216C94,220,92,233,96,239C99,244,109,249,113,251C117,253,119,254,121,253C124,252,126,251,130,247C134,242,138,232,144,227C151,221,159,220,169,213C180,206,199,190,207,184C216,179,213,181,221,181C230,181,246,190,259,183C271,176,288,147,295,139C303,130,299,133,304,131C309,129,314,127,324,127C334,128,356,136,364,134C372,133,367,124,373,120C379,116,393,114,399,113C404,112,410,105,407,115C404,126,389,162,381,176C373,189,361,188,358,196C354,203,359,212,358,221C357,230,356,239,352,250C347,261,338,277,333,290C328,303,325,318,323,327C320,337,323,340,320,347C318,354,311,360,309,367C306,374,311,378,305,387C299,397,279,415,274,424C269,433,272,434,274,441C276,449,285,458,286,467C287,476,278,487,278,496C278,505,286,516,287,520M427,520C429,518,431,512,436,511C440,510,447,514,453,514C459,513,466,509,470,509C474,508,474,509,476,511C477,513,478,518,479,520"/>
-            <path class="c" data-h="1310" d="M0,147C4,149,18,154,24,158C31,161,35,167,39,170C43,173,47,174,50,175C53,176,54,177,59,175C63,173,72,166,76,164C80,163,77,161,83,164C88,167,100,177,107,183C114,189,120,198,124,202C129,206,129,205,133,206C137,207,144,208,147,208C151,207,151,209,154,204C157,199,157,190,167,179C177,168,204,147,216,139C227,132,229,134,236,134C243,135,253,143,259,144C264,146,262,148,267,144C272,141,281,127,287,121C293,115,298,115,304,111C310,106,318,96,324,93C331,90,339,96,344,93C350,89,353,72,359,72C364,73,370,91,379,95C387,98,402,91,410,92C418,94,425,99,429,101C432,104,432,105,432,107C432,110,434,111,431,116C427,120,418,125,411,136C404,147,395,170,389,181C383,192,375,192,373,201C371,211,377,230,377,239C376,247,374,248,370,253C367,258,359,266,356,271C353,275,351,275,352,281C352,288,357,303,357,310C358,317,360,316,356,321C352,325,340,331,334,339C327,347,321,360,319,369C316,377,321,383,317,390C313,397,301,404,296,409C291,414,289,417,288,421C287,426,286,428,289,436C291,443,298,456,301,467C304,478,303,493,304,501C306,510,309,517,310,520M407,520C408,517,410,508,414,501C418,495,423,483,430,482C437,482,444,495,453,497C462,498,480,490,486,490C492,490,489,494,490,499C490,504,490,516,490,520"/>
-            <path class="c" data-h="1320" d="M0,119C3,119,14,117,19,119C23,121,23,126,27,130C31,134,38,137,42,141C47,146,48,157,53,157C58,157,68,146,73,143C78,141,76,139,84,143C92,147,113,161,121,167C130,172,129,176,133,178C137,180,137,183,144,179C152,176,168,166,179,157C189,148,199,132,207,124C216,116,216,114,230,110C244,106,278,102,290,99C302,97,295,102,304,93C314,85,339,62,346,50C353,38,346,29,347,24C349,19,353,19,356,19C358,18,361,19,364,21C366,24,368,28,370,33C371,38,369,46,371,53C374,60,381,70,384,74C388,78,387,77,393,79C399,80,410,80,419,83C427,85,437,90,441,92C446,94,444,94,445,96C446,98,446,100,446,104C445,108,446,113,441,119C437,124,426,131,420,139C415,146,411,153,408,164C404,175,401,194,400,204C399,215,403,214,400,227C396,241,384,270,379,286C374,302,373,315,370,323C367,331,366,330,361,335C356,339,345,345,340,350C335,355,335,360,333,367C332,374,337,381,332,390C327,399,308,410,303,419C299,427,301,426,305,439C309,451,322,483,327,493C332,503,332,498,336,498C340,498,344,497,350,495C356,492,364,483,373,481C382,479,394,485,404,482C414,478,427,465,433,462C439,459,434,461,439,464C443,467,454,477,459,480C463,482,463,481,467,478C471,476,480,468,484,466C489,464,490,464,493,464C495,465,497,466,499,469C500,471,502,470,503,479C503,487,502,513,501,520"/>
-            <path class="c" data-h="1330" d="M172,147C174,146,177,145,183,139C188,132,191,121,204,110C216,99,248,79,259,72C270,66,264,70,270,71C276,72,290,78,296,79C302,79,302,80,307,74C313,68,323,51,328,41C333,32,334,25,338,19C341,12,348,5,349,1C351,-2,348,0,347,0M0,93C5,93,20,92,27,96C34,100,38,114,43,119C47,123,44,125,53,125C62,125,83,117,99,119C114,121,134,131,144,136C155,141,157,146,161,148C166,150,170,147,172,147M376,0C376,3,373,7,375,16C376,25,383,45,385,53C388,60,387,59,390,61C393,64,394,68,404,70C415,73,444,75,453,77C462,79,457,81,458,84C459,87,459,89,458,96C457,103,454,118,450,126C446,135,437,139,436,147C434,155,441,168,441,176C440,184,433,190,432,196C431,202,435,208,435,213C435,218,434,223,433,227C431,231,431,232,427,236C423,240,413,241,409,250C406,259,410,273,404,287C398,301,384,324,375,336C367,348,357,350,352,359C348,368,352,380,347,390C342,400,328,413,324,421C319,430,319,432,321,439C323,445,332,455,336,459C340,463,341,464,344,464C347,463,350,463,353,459C356,454,359,443,362,439C366,434,369,431,376,432C382,432,393,441,401,441C410,440,418,432,424,430C431,428,437,428,441,429C446,429,446,429,450,432C454,436,458,448,465,450C473,452,489,446,496,447C502,448,502,451,504,456C507,460,510,462,511,473C513,484,513,512,513,520M561,520C563,518,566,512,570,510C574,507,580,505,584,505C588,505,592,507,594,510C596,513,598,518,599,520M636,520C636,520,638,521,638,519C638,516,637,509,637,504C638,500,639,496,641,493C642,490,645,487,647,486C650,484,652,483,656,483C659,483,664,485,667,487C670,488,672,487,674,493C676,498,680,515,681,520"/>
-            <path class="c" data-h="1340" d="M180,110C190,103,224,81,239,70C253,60,256,51,264,47C273,42,280,48,290,42C300,37,320,20,327,13C334,6,332,2,333,0M0,79C5,79,19,78,28,81C37,85,47,97,53,101C58,104,58,103,61,104C65,104,70,105,76,103C81,101,90,95,96,93C101,91,96,89,107,92C119,94,152,108,164,111C176,114,177,110,180,110M384,0C384,4,383,13,385,21C387,29,393,42,396,48C399,53,399,54,402,56C405,58,408,59,413,59C418,58,426,54,433,53C440,52,445,51,453,53C460,54,472,59,477,61C482,64,482,63,481,67C480,71,475,77,472,87C469,97,468,116,464,127C461,139,453,143,452,156C450,168,455,189,455,201C454,214,450,226,448,233C446,240,447,237,443,241C438,246,426,252,420,261C415,271,415,288,410,299C405,309,397,316,392,324C387,332,387,340,383,347C379,354,370,362,367,367C365,372,365,375,366,379C366,382,367,387,369,390C371,393,373,396,376,397C378,399,377,400,384,401C391,401,409,401,419,400C428,398,436,392,441,391C447,390,446,389,453,395C459,401,471,420,480,427C488,435,499,436,504,439C510,443,509,442,512,447C515,452,519,460,521,470C523,480,523,496,525,504C527,512,529,518,533,518C537,517,542,506,550,501C558,496,572,488,579,486C585,483,585,484,590,486C595,488,605,496,610,498C615,500,613,503,619,498C624,494,638,475,644,470C650,464,649,462,656,464C662,465,678,470,684,479C691,489,694,513,696,520"/>
-            <path class="c c--index" data-h="1350" d="M183,84C186,83,196,81,204,77C213,73,219,72,233,61C247,49,279,17,289,7C299,-3,292,3,292,1C292,0,290,0,290,0M0,56C5,58,21,62,33,67C45,72,50,84,70,85C90,86,133,74,150,74C167,74,165,83,170,84C175,86,181,84,183,84M393,0C393,2,391,6,391,10C392,14,392,18,395,21C397,25,401,31,404,33C407,36,404,37,413,38C421,38,445,37,456,38C467,38,470,45,479,43C487,41,499,29,504,27C509,25,508,29,510,30C511,31,515,26,512,36C508,45,493,75,489,87C485,100,490,100,486,110C483,120,473,133,470,144C466,156,466,169,465,179C465,189,469,195,469,204C468,213,464,226,461,233C459,240,460,239,455,244C449,250,436,255,430,264C424,274,424,291,419,301C415,312,406,320,403,327C401,334,403,338,404,341C406,345,406,345,413,347C420,349,436,351,444,355C452,358,457,362,462,367C467,372,471,379,476,383C481,387,488,387,492,393C497,398,497,410,503,416C508,422,518,423,524,430C530,437,535,451,538,456C541,461,542,460,544,461C547,462,548,463,553,462C558,461,565,455,576,456C587,457,610,468,619,470C628,471,626,468,630,465C634,462,640,454,644,451C648,449,645,447,653,449C660,450,683,456,690,460C697,464,695,463,698,473C700,483,703,512,704,520"/>
-            <path class="c" data-h="1360" d="M198,67C202,66,211,63,218,59C225,54,235,46,241,39C248,32,256,22,259,16C263,10,263,7,263,4C263,2,262,1,261,0M0,24C9,28,43,39,56,45C69,52,67,59,79,62C90,64,114,63,124,62C135,60,137,55,142,53C146,51,149,51,153,51C157,51,159,51,164,54C170,56,179,63,184,66C190,68,196,67,198,67M401,0C401,1,400,5,401,7C401,10,401,13,405,16C408,19,416,24,421,25C427,27,430,27,436,25C442,24,452,18,459,17C465,15,470,21,476,18C482,16,488,3,496,3C503,3,516,14,521,18C527,22,529,19,527,27C525,35,512,53,509,67C506,81,512,100,508,110C505,120,494,124,490,130C486,136,485,137,483,144C481,151,480,164,480,173C480,182,483,190,482,199C482,207,480,216,477,224C474,232,469,240,464,247C458,254,447,260,443,264C438,269,439,264,436,273C433,282,426,310,424,319C422,328,413,322,424,327C435,332,472,339,490,350C508,361,521,383,530,394C539,406,540,414,544,420C549,425,548,425,556,428C564,432,581,439,591,441C601,444,607,446,616,445C624,444,633,436,641,435C650,434,656,437,664,437C672,437,684,434,690,434C696,434,695,432,698,436C700,439,703,442,706,456C708,470,712,509,713,520M784,520C785,519,788,513,790,513C792,513,795,519,796,520M1067,520C1068,518,1071,511,1073,509C1075,507,1076,506,1079,506C1081,507,1087,510,1090,512C1093,514,1095,519,1096,520"/>
-            <path class="c" data-h="1370" d="M419,0C418,0,416,0,416,1C417,3,417,6,419,7C421,9,427,10,429,10M202,56C204,54,210,53,217,47C224,41,239,28,244,21C250,15,250,14,251,10C252,6,250,2,250,0M61,0C62,2,61,6,62,10C63,14,62,16,68,21C75,27,92,39,99,42C106,46,101,45,110,44C119,44,140,39,150,39C160,39,161,41,167,44C173,46,181,53,187,55C193,57,199,56,202,56M553,0C548,10,526,50,522,61C517,73,521,66,524,70C527,74,537,80,540,84C542,89,542,94,540,99C539,103,539,103,532,110C526,117,508,130,502,139C495,147,494,150,493,159C492,167,494,181,496,190C499,199,508,209,507,215C506,221,496,221,490,227C484,233,477,244,470,252C463,259,452,266,447,273C442,280,441,286,440,293C439,300,438,308,440,313C442,317,445,319,453,321C461,322,480,322,487,323C494,324,487,316,496,326C504,336,530,368,540,381C550,395,549,402,556,407C562,411,571,407,579,409C586,411,594,418,599,420C603,421,603,421,608,419C612,416,619,407,624,407C629,406,632,413,637,416C643,418,654,421,659,422C664,422,665,422,667,421C670,420,672,418,674,416C675,413,676,410,676,407C675,404,676,403,671,399C666,395,649,390,644,383C639,376,640,364,640,359C639,354,638,352,641,353C645,353,655,359,661,360C668,362,670,359,679,359C687,360,705,360,713,363C720,367,721,375,724,380C727,386,730,385,730,396C729,407,722,430,721,447C719,464,720,484,721,496C721,508,724,516,724,520M764,520C766,515,773,498,776,493C779,487,779,489,783,487C787,486,795,483,799,483C803,483,805,484,807,487C809,491,809,499,811,504C813,510,817,517,819,520M981,520C983,518,987,509,990,506C993,503,998,500,1001,500C1005,499,1008,500,1013,503C1018,506,1026,515,1030,517C1034,519,1032,518,1036,516C1039,513,1047,510,1050,504C1053,498,1052,487,1057,479C1061,470,1065,461,1076,453C1087,445,1112,433,1121,430C1130,427,1128,431,1130,434C1132,436,1133,442,1132,447C1132,452,1132,456,1127,462C1122,467,1107,469,1105,479C1102,488,1109,513,1110,520"/>
-            <path class="c" data-h="1380" d="M201,44C203,43,207,43,213,38C219,33,234,19,239,13C243,7,241,2,241,0M81,0C81,1,80,2,80,4C80,6,80,9,83,13C87,17,97,24,101,27C106,30,105,29,113,29C120,29,135,23,147,26C160,28,178,40,187,44C196,47,199,44,201,44M564,0C562,6,553,27,550,35C547,43,543,41,548,47C553,53,573,64,579,69C584,74,582,75,582,79C582,83,583,85,579,93C575,101,564,120,555,127C546,134,532,132,524,135C517,139,513,144,510,149C507,153,506,157,505,161C504,166,504,171,505,176C506,180,507,184,510,190C513,195,523,205,525,210C528,215,527,218,525,221C524,225,521,227,516,230C510,232,502,230,493,237C483,244,466,264,459,272C452,281,452,282,451,287C450,292,451,298,453,301C455,304,456,306,464,307C472,309,491,305,501,312C512,319,517,338,527,350C537,362,554,379,561,386C569,392,567,389,573,390C579,392,589,394,596,393C602,392,608,388,611,384C614,380,615,377,613,370C611,363,605,354,599,345C592,336,576,322,572,316C567,309,570,309,570,307C571,305,572,304,576,306C579,307,585,313,593,315C600,318,612,317,621,319C631,322,640,326,648,330C655,334,661,340,667,343C673,345,680,343,684,343C689,342,691,341,693,339C695,336,697,337,698,330C699,323,696,307,697,296C699,284,704,268,707,261C711,255,711,257,716,259C720,261,731,269,736,271C740,273,740,275,744,273C748,270,755,259,759,256C762,254,765,255,767,257C769,258,771,261,771,264C772,267,771,271,770,274C769,276,768,277,764,278C761,279,754,276,750,281C746,287,739,298,738,310C736,322,737,343,740,353C742,363,750,365,753,370C756,375,759,372,757,381C754,391,740,416,737,427C733,439,735,443,736,450C737,457,742,468,744,472C747,476,746,476,750,475C754,475,760,470,770,467C780,465,804,461,813,460C822,459,821,460,824,462C827,463,829,464,830,470C831,476,827,490,829,499C831,507,839,516,841,520M947,520C948,518,948,514,953,510C957,506,969,501,976,493C983,486,990,472,996,467C1001,462,1003,463,1007,463C1011,463,1016,467,1019,468C1021,469,1021,470,1024,467C1028,464,1033,456,1039,453C1044,450,1052,451,1059,448C1065,445,1072,437,1076,433C1080,428,1082,426,1083,421C1085,417,1086,413,1085,404C1084,396,1077,378,1077,370C1076,362,1081,360,1084,357C1087,354,1092,352,1096,352C1099,352,1102,353,1105,359C1107,364,1103,373,1110,384C1117,396,1140,414,1145,427C1151,440,1146,451,1143,461C1139,471,1128,477,1125,487C1121,497,1122,515,1121,520"/>
-            <path class="c" data-h="1390" d="M203,30C207,26,225,12,229,7C234,2,230,1,230,0M96,0C96,1,96,5,98,7C100,9,104,11,107,12C111,13,113,14,119,13C124,12,136,7,141,6C147,6,146,6,153,10C160,14,175,26,181,30C188,33,189,32,193,32C196,33,201,30,203,30M587,0C587,0,585,-1,585,1C584,4,583,8,586,13C588,18,594,26,597,33C600,40,603,49,603,56C604,63,605,64,601,76C597,87,584,113,578,124C572,136,568,140,564,145C560,149,559,151,553,152C547,153,533,151,527,152C522,153,522,156,521,159C519,162,518,166,518,170C519,174,519,179,524,183C529,188,541,189,547,195C553,201,554,212,559,218C564,224,573,228,577,233C581,238,579,244,583,250C587,256,597,263,601,270C606,277,603,287,609,293C614,298,623,298,633,303C643,308,660,319,667,323C674,326,673,324,676,323C678,322,680,321,681,316C683,311,680,303,683,293C686,282,694,262,698,253C702,244,704,243,707,240C711,237,713,235,719,236C724,237,732,247,739,246C745,245,752,231,759,229C765,226,775,229,779,230C783,231,780,227,784,236C788,245,800,271,803,284C806,297,801,307,802,313C802,319,803,317,807,319C812,321,824,322,828,324C832,326,831,327,831,330C830,333,829,336,825,341C821,347,812,355,807,361C802,368,800,375,796,381C791,387,783,393,781,399C778,404,778,409,779,412C779,415,781,416,784,418C788,420,796,421,801,424C806,427,806,431,813,436C820,440,834,443,841,450C847,457,849,471,853,479C857,486,857,490,864,495C872,500,891,506,899,507C906,509,901,509,907,505C913,501,924,491,934,484C945,478,958,473,970,465C982,457,995,442,1006,436C1016,430,1023,432,1033,429C1043,425,1058,419,1064,414C1070,410,1069,409,1068,401C1068,394,1063,377,1062,370C1062,363,1065,361,1067,357C1069,353,1067,354,1074,347C1081,340,1102,324,1110,316C1118,307,1118,300,1121,296C1125,293,1125,291,1130,294C1135,298,1147,311,1150,316C1152,320,1149,320,1145,321C1142,323,1132,325,1128,327C1124,330,1122,333,1121,336C1119,339,1119,339,1119,344C1119,350,1119,363,1121,370C1123,377,1123,378,1128,384C1134,391,1149,404,1154,410C1159,416,1158,413,1158,421C1158,430,1158,449,1154,461C1151,474,1139,489,1136,499C1132,508,1133,516,1133,520"/>
-            <path class="c c--index" id="contour" data-h="1400" d="M194,13C196,12,200,9,202,7C204,5,206,3,206,1C207,0,205,0,204,0M170,0C170,1,170,5,172,7C173,9,176,13,179,14C181,15,185,16,187,15C190,15,193,13,194,13M1169,519C1174,516,1195,507,1200,504M613,0C614,4,618,15,619,21C620,28,620,29,619,39C618,48,615,68,612,79C609,89,605,89,600,101C595,114,585,144,582,156C578,168,580,168,581,173C582,178,581,179,586,187C590,195,602,212,610,220C618,229,628,235,634,239C640,242,640,242,647,244C655,245,672,249,679,248C685,247,684,243,687,237C690,232,690,220,696,214C701,208,715,209,721,201C726,194,726,175,728,167C731,159,730,158,737,153C743,148,759,143,767,137C775,132,779,123,784,119C790,116,796,115,799,116C802,116,801,116,801,121C801,127,801,138,799,147C797,157,790,171,789,179C788,186,790,185,793,190C795,195,803,200,805,207C807,215,805,227,806,236C807,245,807,254,811,261C815,269,822,278,830,282C838,285,855,282,861,283C868,283,866,284,867,286C869,288,870,290,870,293C870,296,874,292,867,304C859,317,832,355,825,367C818,379,822,368,824,376C826,383,834,403,839,412C843,421,845,425,849,430C854,435,860,439,864,444C868,449,868,454,873,459C878,464,887,471,893,474C899,476,900,478,907,474C914,470,922,457,933,452C944,447,962,446,973,442C983,438,987,431,996,427C1004,422,1017,419,1025,416C1033,412,1039,408,1043,404C1047,401,1049,401,1050,394C1051,388,1050,375,1051,367C1053,360,1051,360,1060,350C1068,340,1089,322,1100,307C1110,292,1119,270,1124,261C1129,253,1129,258,1130,258C1131,258,1130,254,1133,260C1136,265,1141,284,1147,292C1153,299,1163,301,1167,305C1171,308,1171,309,1171,313C1171,316,1172,321,1167,326C1162,332,1148,339,1143,344C1138,349,1138,352,1138,356C1138,360,1136,360,1141,367C1146,374,1162,391,1167,399C1172,407,1173,402,1172,413C1171,424,1167,449,1162,464C1158,480,1150,498,1147,507C1144,516,1147,518,1147,520"/>
-            <path class="c" data-h="1410" d="M916,441C922,439,937,432,947,429C957,426,963,429,976,424C989,419,1016,405,1026,399C1036,392,1031,395,1034,387C1038,380,1038,367,1047,353C1056,339,1078,321,1090,304C1102,287,1110,264,1119,251C1127,239,1134,233,1139,229C1143,225,1143,227,1144,227C1146,228,1146,224,1147,231C1148,237,1148,259,1149,267C1150,275,1151,276,1153,279C1154,282,1156,284,1159,286C1161,287,1160,289,1167,287C1174,284,1195,275,1200,273M633,0C633,7,634,24,631,41C628,59,616,89,614,107C612,125,617,141,619,150C621,159,622,158,625,161C629,165,635,168,639,169C642,170,643,170,647,167C652,165,654,160,665,156C677,152,701,147,716,142C730,137,741,134,753,126C765,117,777,100,787,91C797,82,805,79,811,73C817,66,820,56,823,53C826,49,826,51,830,52C834,52,842,58,847,58C852,58,856,51,859,50C861,49,863,51,863,53C864,55,864,59,861,60C859,62,851,59,847,62C843,65,840,69,837,79C834,88,831,107,829,119C828,130,831,139,829,147C827,155,819,162,817,167C815,172,812,166,815,176C818,185,831,212,834,224C837,236,829,242,833,247C837,252,850,253,859,254C867,255,873,250,881,252C890,253,910,252,908,264C906,277,875,314,867,327C860,340,861,339,861,344C862,350,869,353,869,359C870,364,864,371,864,376C864,380,865,381,867,384C869,388,871,392,876,397C880,402,888,406,893,414C898,421,903,435,907,440C911,444,915,441,916,441M1180,493C1184,491,1197,486,1200,484M1200,319C1199,319,1194,318,1191,319C1189,320,1188,318,1185,324C1181,330,1174,348,1172,356C1170,364,1171,363,1172,373C1174,382,1182,394,1181,413C1180,432,1168,474,1167,487C1165,501,1168,493,1170,494C1172,495,1179,493,1180,493"/>
-            <path class="c" data-h="1420" d="M663,101C671,99,701,88,713,86C725,83,726,89,736,85C746,82,764,69,773,64C782,59,786,61,790,58C794,54,794,49,799,44C805,39,815,30,821,28C827,27,832,33,836,34C840,34,842,35,844,33C847,31,850,27,852,21C854,16,855,4,856,0M644,0C644,8,646,35,645,47C644,59,639,66,637,73C636,80,636,83,637,87C638,91,640,94,644,96C649,99,660,101,663,101M979,404C983,403,998,401,1004,399C1011,396,1013,398,1019,390C1024,381,1025,367,1037,350C1049,333,1075,310,1090,290C1105,269,1116,242,1124,229C1132,216,1134,215,1139,212C1143,209,1147,210,1150,211C1153,213,1156,215,1157,219C1159,222,1160,224,1160,230C1160,236,1159,247,1160,253C1160,258,1162,262,1164,263C1166,265,1167,266,1173,263C1179,260,1195,250,1200,247M899,0C898,5,896,22,894,30C892,38,887,43,885,50C883,57,886,66,881,72C877,77,863,81,858,84C853,88,853,86,852,93C851,100,856,114,853,127C850,140,838,160,835,170C832,180,834,182,834,187C835,192,836,195,839,199C842,202,842,207,850,209C858,211,874,208,884,212C894,216,902,229,910,234C918,239,926,240,930,242C934,245,933,247,933,250C933,253,937,254,932,261C927,269,908,288,902,296C897,304,898,306,897,310C896,314,895,315,898,321C900,328,908,343,913,351C918,358,921,359,927,367C933,376,944,395,949,401C954,408,954,405,959,406C964,406,975,405,979,404M1200,353C1199,354,1195,356,1193,359C1191,362,1190,365,1190,373C1190,381,1192,394,1191,407C1190,420,1185,440,1184,450C1184,460,1185,462,1187,464C1190,467,1196,467,1199,467C1201,467,1200,465,1200,464"/>
-            <path class="c" data-h="1430" d="M752,21C754,20,761,17,767,15C774,13,785,12,791,10C798,8,802,2,804,0M727,0C727,2,726,7,726,10C727,13,728,16,731,19C733,21,738,22,741,23C745,23,750,22,752,21M1004,384C1005,383,1010,382,1013,376C1017,370,1016,359,1025,347C1034,336,1055,319,1066,307C1077,295,1084,288,1093,273C1102,258,1115,228,1121,216C1128,204,1129,205,1133,202C1137,200,1142,200,1147,200C1152,201,1156,201,1161,207C1166,213,1172,231,1176,236C1179,241,1177,238,1181,237C1185,236,1197,231,1200,230M916,0C912,9,899,40,895,53C891,66,897,72,892,79C888,85,873,90,868,93C864,96,865,93,865,99C864,104,867,117,865,127C864,137,856,150,853,159C850,167,850,174,850,179C850,183,851,183,853,185C855,187,855,190,861,191C868,191,884,186,893,190C903,194,913,211,919,214C924,218,922,215,927,213C932,210,942,200,947,200C953,200,958,209,961,213C964,216,965,219,966,221C967,224,968,225,965,227C963,230,954,233,950,236C946,239,946,235,944,247C942,258,937,294,939,307C941,321,950,323,956,328C961,333,969,330,973,336C977,342,976,357,978,364C980,371,983,375,985,379C988,382,990,384,993,385C996,386,1002,384,1004,384"/>
-            <path class="c" data-h="1440" d="M1018,333C1024,329,1039,323,1050,312C1061,301,1078,281,1087,268C1097,256,1102,246,1106,236C1111,225,1111,215,1115,207C1118,200,1124,194,1127,191C1131,188,1132,189,1136,189C1140,189,1142,188,1150,192C1158,195,1176,207,1184,210C1193,213,1197,210,1200,210M927,0C923,9,909,39,905,53C901,66,908,73,903,81C899,90,884,91,878,104C873,117,870,148,870,159C869,169,872,165,876,167C881,169,893,170,899,173C905,175,909,181,913,183C917,184,920,183,924,181C928,179,936,179,938,170C940,161,938,137,939,127C940,118,941,117,943,113C945,109,947,104,950,103C953,102,954,101,959,107C964,114,975,135,980,144C985,153,986,157,987,161C987,166,987,167,984,172C981,176,972,183,969,187C967,192,966,192,969,199C973,205,988,218,992,224C996,230,996,233,995,236C995,239,996,240,990,242C984,245,967,249,961,253C956,256,955,261,958,264C962,268,976,272,981,275C987,279,989,275,993,284C996,294,1000,325,1004,333C1009,341,1016,333,1018,333"/>
-            <path class="c c--index" data-h="1450" d="M1050,290C1056,284,1079,264,1087,254C1096,244,1097,239,1100,230C1104,221,1104,208,1108,199C1112,189,1120,178,1124,174C1128,169,1125,171,1133,173C1140,175,1159,184,1170,186C1181,188,1194,185,1199,184C1204,183,1200,182,1200,181M936,0C932,8,920,36,916,50C913,64,919,72,915,81C911,91,897,97,892,107C888,118,886,136,888,144C891,152,902,154,907,156C912,157,913,165,919,155C924,144,934,105,940,93C946,81,949,83,953,82C956,81,957,79,961,84C965,89,970,105,976,112C981,119,988,120,994,127C999,134,1006,143,1008,153C1011,162,1012,178,1010,184C1007,190,997,188,994,190C990,192,989,194,990,196C990,198,993,200,996,201C999,202,1004,204,1007,202C1010,200,1010,190,1013,189C1015,188,1018,191,1021,196C1025,202,1031,213,1032,224C1034,236,1028,256,1030,267C1032,278,1041,285,1044,289C1048,293,1049,290,1050,290"/>
-            <path class="c" data-h="1460" d="M1089,216C1090,211,1091,198,1096,187C1100,176,1110,157,1115,150C1119,143,1117,144,1121,143C1125,141,1134,137,1139,141C1143,145,1144,159,1147,164C1151,170,1157,171,1161,173C1166,174,1170,174,1176,173C1182,172,1195,168,1199,167C1203,166,1200,165,1200,164M944,0C942,9,932,41,930,53C927,65,929,69,930,73C931,77,931,77,936,75C940,73,953,63,959,61C964,59,966,60,970,64C974,68,976,78,981,84C986,90,993,94,999,101C1004,108,1006,116,1015,124C1024,133,1044,140,1053,151C1062,161,1066,177,1070,187C1074,197,1073,205,1075,210C1077,215,1079,216,1081,217C1084,218,1088,216,1089,216"/>
-            <path class="c" data-h="1470" d="M1097,119C1101,118,1115,116,1121,112C1128,109,1131,106,1136,98C1141,91,1148,80,1151,70C1154,60,1152,42,1156,39C1160,36,1170,47,1175,53C1180,59,1182,71,1184,76C1187,80,1187,79,1190,80C1193,80,1198,79,1200,79M950,0C949,5,945,23,945,30C945,37,946,41,950,44C954,47,964,46,970,48C976,50,980,53,985,56C989,59,994,62,998,67C1002,72,1005,80,1008,84C1012,89,1006,88,1019,93C1031,99,1068,113,1081,117C1095,121,1095,118,1097,119M1173,159C1178,156,1196,147,1200,144M1200,87C1199,87,1195,85,1193,85C1191,85,1189,84,1187,88C1185,92,1183,103,1180,110C1176,117,1171,123,1168,130C1165,137,1162,148,1162,153C1162,158,1165,157,1167,158C1169,159,1172,159,1173,159"/>
-            <path class="c" data-h="1480" d="M1159,0C1158,0,1156,0,1156,1C1156,3,1155,2,1158,7C1160,12,1167,25,1171,30C1174,35,1176,35,1179,35C1181,36,1187,36,1188,36M1088,90C1093,89,1113,90,1121,87C1129,84,1133,77,1136,71C1139,66,1140,63,1140,56C1140,49,1137,39,1137,30C1136,21,1138,5,1139,0M961,0C961,0,959,-2,959,1C958,5,958,14,959,19C960,23,959,27,966,30C973,33,991,31,1001,38C1012,45,1019,64,1027,73C1036,81,1046,84,1053,87C1060,90,1061,90,1067,91C1073,91,1084,90,1088,90"/>
-            <path class="c" data-h="1490" d="M1176,0C1175,0,1173,0,1173,1C1174,3,1176,10,1179,12C1181,13,1185,10,1187,10M1066,73C1069,71,1075,70,1083,61C1091,53,1109,30,1114,21C1120,13,1116,16,1116,13C1116,9,1113,2,1113,0M987,0C987,1,985,3,989,7C992,12,1003,19,1010,27C1017,35,1022,47,1030,54C1038,61,1050,68,1056,71C1062,74,1065,73,1066,73"/>
-            <path class="c c--index" data-h="1500" d="M1067,56C1069,51,1075,35,1079,27C1084,19,1093,12,1095,7C1098,3,1096,1,1096,0M1016,0C1016,3,1016,12,1018,19C1021,25,1025,35,1031,41C1037,48,1050,54,1056,56C1062,59,1065,56,1067,56"/>
-            <path class="c" data-h="1510" d="M1057,39C1059,34,1070,16,1073,10C1077,4,1075,2,1076,0M1033,0C1032,0,1031,-1,1030,1C1030,4,1029,10,1030,16C1031,21,1033,29,1036,33C1038,37,1041,39,1044,40C1048,41,1054,39,1057,39"/>
-            <path class="c" data-h="1520" d="M1051,19C1053,17,1059,12,1061,9C1064,6,1064,3,1064,1C1064,0,1062,0,1061,0M1041,0C1042,3,1043,12,1044,15C1046,18,1050,18,1051,19"/>
-          </g>
-          <text><textPath class="topo__path" href="#contour" startOffset="0">1.400 m s. n. m. · Finca El Cedral · cosecha 2026 · 1.400 m s. n. m. · Finca El Cedral · cosecha 2026 ·</textPath></text>
-          <g class="pin-mark">
-            <path d="M599 254 L599 224" stroke="#1f4d36" stroke-width="1.5"/>
-            <circle cx="599" cy="261" r="7" fill="#b5652d" stroke="#fff" stroke-width="2"/>
-            <rect x="553" y="194" width="92" height="30" rx="6" fill="#1f4d36"/>
-            <text x="599" y="214" text-anchor="middle" style="fill:#fff;font-size:12px">LOTE 148</text>
-          </g>
-          <g class="topo__scale" transform="translate(1010 490)">
-            <rect x="-14" y="-34" width="180" height="50" rx="6" fill="#fbfaf6" opacity=".92"/>
-            <path d="M0 0 H152 M0 -6 V6 M76 -4 V4 M152 -6 V6" stroke="#16201b" stroke-width="1.5" fill="none"/>
-            <text x="76" y="-14" text-anchor="middle" style="fill:#16201b;font-size:12px">500 m</text>
-          </g>
-          <g class="topo__north" transform="translate(1150 52)">
-            <path d="M0 -22 L9 8 L0 2 L-9 8 Z" fill="#1f4d36"/>
-            <text x="0" y="28" text-anchor="middle" style="fill:#1f4d36;font-size:12px">N</text>
-          </g>
-        </svg>
-        <div class="topo-legend"><span>Curvas cada 10 m · maestras cada 50 m</span><span>Elevación: Terrain Tiles (AWS Open Data)</span><span>Ancho del mapa: 3,95 km</span></div>
+        <div class="topo" id="finca-map" role="region" aria-label="Mapa topográfico interactivo de la ladera sur del volcán Poás, con la finca marcada"></div>
+        <div class="topo-legend"><span>Arrastra para moverte · usa + y − para acercar</span><span>Ladera sur del volcán Poás, Alajuela, Costa Rica</span></div>
       </div>
     </div>
   </div>
@@ -461,10 +383,10 @@ body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
         <p>Controlamos cada etapa para que el café llegue igual de bueno a una casa que a una cafetería con 400 tazas al día.</p>
       </div>
       <div class="gallery" data-gsap="ScrollTrigger.batch · clipPath · parallax">
-        <article class="shot"><div class="shot__frame"><span class="shot__num">01</span><img src="img/cosecha.jpg" alt="Manos cosechando cerezas maduras de café" loading="lazy"></div><h3>Cosecha selectiva</h3><p>Solo cerezas rojas, recogidas a mano entre noviembre y febrero.</p></article>
-        <article class="shot"><div class="shot__frame"><span class="shot__num">02</span><img src="img/fermentacion.jpg" alt="Cerezas de café en un tanque de madera con agua" loading="lazy"></div><h3>Fermentación controlada</h3><p>36 horas en tanque con registro diario de temperatura y pH.</p></article>
-        <article class="shot"><div class="shot__frame"><span class="shot__num">03</span><img src="img/tueste.jpg" alt="Granos de café recién tostados en la tostadora" loading="lazy"></div><h3>Tueste semanal</h3><p>Lotes de 12 kg cada lunes, con perfil documentado por cliente.</p></article>
-        <article class="shot"><div class="shot__frame"><span class="shot__num">04</span><img src="img/taza.jpg" alt="Agua caliente cayendo sobre café molido en un filtro" loading="lazy"></div><h3>Entrega y soporte</h3><p>Despacho el jueves y calibración de molienda para empresas.</p></article>
+        <article class="shot"><div class="shot__frame"></span><img src="img/cosecha.jpg" alt="Manos cosechando cerezas maduras de café" loading="lazy"></div><h3>Cosecha selectiva</h3><p>Solo cerezas rojas, recogidas a mano entre noviembre y febrero.</p></article>
+        <article class="shot"><div class="shot__frame"></span><img src="img/fermentacion.jpg" alt="Cerezas de café en un tanque de madera con agua" loading="lazy"></div><h3>Fermentación controlada</h3><p>36 horas en tanque con registro diario de temperatura y pH.</p></article>
+        <article class="shot"><div class="shot__frame"></span><img src="img/tueste.jpg" alt="Granos de café recién tostados en la tostadora" loading="lazy"></div><h3>Tueste semanal</h3><p>Lotes de 12 kg cada lunes, con perfil documentado por cliente.</p></article>
+        <article class="shot"><div class="shot__frame"></span><img src="img/taza.jpg" alt="Agua caliente cayendo sobre café molido en un filtro" loading="lazy"></div><h3>Entrega y soporte</h3><p>Despacho el jueves y calibración de molienda para empresas.</p></article>
       </div>
     </div>
   </section>
@@ -604,8 +526,8 @@ body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
 </main>
 
 <footer class="foot" id="contacto">
+  <div class="beans" aria-hidden="true" data-anime="animate en loop · granos que caen por todo el footer"></div>
   <section class="news-band" aria-labelledby="news-title">
-    <div class="beans" aria-hidden="true" data-anime="animate en loop · granos que caen"></div>
     <div class="wrap news-band__inner">
       <div>
         <h2 id="news-title" data-split>Recibe el aviso de cada tueste</h2>
@@ -657,6 +579,7 @@ body.anno-on [data-anime]{outline:1px dashed var(--anime);outline-offset:3px}
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
 
 <!-- anime.js 5: primero la copia de npm; si no hay node_modules, el CDN -->
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="node_modules/animejs/dist/bundles/anime.umd.min.js"></script>
 <script>window.anime || document.write('<script src="https://cdn.jsdelivr.net/npm/animejs@5.0.1/dist/bundles/anime.umd.min.js"><\/script>')</script>
 
@@ -740,47 +663,64 @@ function hero() {
 }
 
 /* =================================================================
-   HERO: bento de fotos + tarjeta del próximo tueste en hover
+   HERO: bento de fotos a pantalla completa
    ================================================================= */
 function bento() {
-  const tiles = $$(".tile"), card = $(".roast-card"), lot = $(".roast-card__lot");
-  if (!RM) {
-    gsap.timeline({ delay: .35 })
-      // cada foto se destapa desde abajo, en cadena
-      .fromTo(tiles, { clipPath: "inset(100% 0% 0% 0% round 12px)" }, { clipPath: "inset(0% 0% 0% 0% round 12px)", duration: 1.2, stagger: .1 })
-      .from(tiles.map(t => $("img", t)), { scale: 1.25, duration: 1.6, stagger: .1 }, 0)
-      .from(".tile figcaption", { y: 12, autoAlpha: 0, stagger: .08, duration: .6 }, .9);
+  if (RM) return;
+  const tiles = $$(".tile");
+  gsap.timeline({ delay: .2 })
+    // las fotos se destapan desde abajo en orden aleatorio y el fade aparece encima
+    .fromTo(tiles, { clipPath: "inset(100% 0% 0% 0% round 12px)" }, { clipPath: "inset(0% 0% 0% 0% round 12px)", duration: 1.2, stagger: { each: .07, from: "random" } })
+    .from(tiles.map(t => $("img", t)), { scale: 1.25, duration: 1.6, stagger: .07 }, 0)
+    .from(".hero__fade", { autoAlpha: 0, duration: 1.2 }, .3);
 
-    // al hacer scroll cada foto se desplaza dentro de su marco a distinta velocidad
-    tiles.forEach(t => gsap.to($("img", t), {
-      yPercent: 3.5 * +t.dataset.depth, ease: "none",
-      scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
-    }));
-  }
+  // al hacer scroll cada foto se desplaza dentro de su marco a distinta velocidad
+  tiles.forEach(t => gsap.to($("img", t), {
+    yPercent: 3.5 * +t.dataset.depth, ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true }
+  }));
+}
 
-  // sin mouse no hay hover: la tarjeta queda fija en la foto grande
-  if (!FINE) {
-    tiles[0].appendChild(card);
-    gsap.set(card, { autoAlpha: 1 });
-    gsap.set($("figcaption", tiles[0]), { autoAlpha: 0 });
-    return;
-  }
+/* =================================================================
+   ORIGEN: mapa topográfico real (OpenTopoMap + Leaflet)
+   ================================================================= */
+function fincaMap() {
+  const el = $("#finca-map");
+  if (!el || !window.L) return;
+  const FINCA = [10.0983, -84.2120];   // 10°05′54″ N · 84°12′43″ O
+  const map = L.map(el, {
+    center: FINCA, zoom: RM ? 14 : 11, minZoom: 9, maxZoom: 17,
+    scrollWheelZoom: false,             // la rueda sigue moviendo la página
+    dragging: FINE,                     // en táctil un dedo hace scroll; se mueve con + y −
+    zoomSnap: .5
+  });
+  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    subdomains: "abc", maxZoom: 17,
+    attribution: 'Datos: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, SRTM · Estilo: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
+  }).addTo(map);
+  const pin = L.marker(FINCA, {
+    title: "Finca El Cedral", keyboard: false,
+    icon: L.divIcon({ className: "", iconSize: [0, 0],
+      html: '<div class="pin"><span class="pin__ring"></span><span class="pin__dot"></span><span class="pin__label">Finca El Cedral<small>1.390 m s. n. m.</small></span></div>' })
+  }).addTo(map);
 
-  tiles.forEach(t => {
-    const img = $("img", t), cap = $("figcaption", t);
-    t.addEventListener("pointerenter", () => {
-      t.appendChild(card);                       // la tarjeta salta a la foto que tocas
-      gsap.fromTo(card, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: D(.45), overwrite: true });
-      gsap.fromTo(".roast-card .bar i", { scaleX: 0 }, { scaleX: .72, duration: D(1.1), ease: "power2.inOut", delay: D(.1) });
-      gsap.to(lot, { duration: D(.7), overwrite: true, scrambleText: { text: "Lote Nº 148", chars: "0123456789", speed: .5 } });
-      if (cap) gsap.to(cap, { autoAlpha: 0, y: 6, duration: D(.25), overwrite: true });
-      gsap.to(img, { scale: 1.05, duration: D(.9), overwrite: "auto" });
-    });
-    t.addEventListener("pointerleave", () => {
-      gsap.to(card, { y: 8, autoAlpha: 0, duration: D(.25), overwrite: true });
-      if (cap) gsap.to(cap, { autoAlpha: 1, y: 0, duration: D(.4), delay: D(.1), overwrite: true });
-      gsap.to(img, { scale: 1, duration: D(.9), overwrite: "auto" });
-    });
+  if (RM) return;
+  // el pin se esconde hasta que el mapa termina de acercarse
+  const pinEl = pin.getElement();
+  gsap.set(pinEl.querySelector(".pin"), { autoAlpha: 0 });
+  ScrollTrigger.create({
+    trigger: el, start: "top 70%", once: true,
+    onEnter: () => {
+      map.flyTo(FINCA, 14, { duration: 2.4 });
+      map.once("moveend", () => {
+        const p = pinEl.querySelector(".pin");
+        gsap.timeline()
+          .to(p, { autoAlpha: 1, duration: .2 })
+          .from(p.querySelector(".pin__dot"), { y: -40, duration: .7, ease: "bounce.out" }, 0)
+          .from(p.querySelector(".pin__label"), { y: 10, autoAlpha: 0, duration: .5 }, .4);
+        gsap.fromTo(p.querySelector(".pin__ring"), { scale: .4, autoAlpha: .9 }, { scale: 1.6, autoAlpha: 0, duration: 1.8, ease: "power1.out", repeat: -1, delay: .6 });
+      });
+    }
   });
 }
 
@@ -799,6 +739,7 @@ function clients() {
    ORIGEN: texto palabra por palabra + datos + mapa
    ================================================================= */
 function finca() {
+  fincaMap();
   if (RM) return;
   SplitText.create(".finca__text", {
     type: "words", autoSplit: true,
@@ -808,13 +749,6 @@ function finca() {
     })
   });
   gsap.from(".facts div", { x: 24, autoAlpha: 0, stagger: .07, duration: .7, scrollTrigger: { trigger: ".facts", start: "top 80%" } });
-  // curvas reales (Poás), ordenadas por altura: se dibujan de la más baja a la más alta
-  gsap.from(".topo .c", { drawSVG: "0%", stagger: .05, ease: "none", scrollTrigger: { trigger: ".topo", start: "top 85%", end: "center 50%", scrub: 1 } });
-  gsap.fromTo(".topo__path", { attr: { startOffset: 0 } }, {
-    attr: { startOffset: 1000 }, ease: "none",
-    scrollTrigger: { trigger: ".topo", start: "top bottom", end: "bottom top", scrub: true }
-  });
-  gsap.from(".pin-mark", { y: -24, autoAlpha: 0, duration: .8, scrollTrigger: { trigger: ".topo", start: "center 75%" } });
 }
 
 
@@ -840,7 +774,7 @@ function gallery() {
     start: "top 85%", once: true,
     onEnter: shots => gsap.timeline()
       .fromTo(shots.map(s => $(".shot__frame", s)), { clipPath: "inset(100% 0% 0% 0% round 12px)" }, { clipPath: "inset(0% 0% 0% 0% round 12px)", duration: 1.1, stagger: .12 })
-      .from(shots.map(s => $(".shot__num", s)), { scale: 0, duration: .6, stagger: .12, ease: "back.out(2)" }, .5)
+      .from(shots.map(s => $(".shot__num", s)).filter(Boolean), { scale: 0, duration: .6, stagger: .12, ease: "back.out(2)" }, .5)
       .from(shots.flatMap(s => [$("h3", s), $("p", s)]), { y: 16, autoAlpha: 0, duration: .6, stagger: .06 }, .4)
   });
   $$(".shot__frame img").forEach(img => {
@@ -1066,7 +1000,9 @@ function people() {
       pr(gsap.utils.clamp(-6, 6, (e.clientX - lastX) * .4));
       lastX = e.clientX;
     });
-    $(".rows").addEventListener("pointerleave", () => gsap.to(peek, { autoAlpha: 0, scale: .7, duration: .3 }));
+    // overwrite "auto": la salida corta la entrada si aún corre (si no, la entrada, más larga, termina
+    // después y deja la foto pegada); solo toca autoAlpha y scale, no los quickTo de x/y/rotation
+    $(".rows").addEventListener("pointerleave", () => gsap.to(peek, { autoAlpha: 0, scale: .7, duration: .3, overwrite: "auto" }));
   }
   $$(".row").forEach(row => {
     const fill = $(".row__fill", row), alt = $(".row__alt", row);
@@ -1079,7 +1015,7 @@ function people() {
       gsap.to(alt, { duration: D(.6), scrambleText: { text: alt.dataset.alt, chars: "0123456789", speed: .6 } });
       if (px) {
         img.src = row.dataset.img;
-        gsap.to(peek, { autoAlpha: 1, scale: 1, duration: .4 });
+        gsap.to(peek, { autoAlpha: 1, scale: 1, duration: .4, overwrite: "auto" });
         gsap.fromTo(img, { scale: 1.2 }, { scale: 1, duration: .6 });
       }
     });
@@ -1293,12 +1229,13 @@ function beanBurst(from, n = 14, power = 1) {
   });
 }
 
-// Granos que caen detrás de la suscripción. Cada grano tiene una "profundidad":
+// Granos que caen por todo el footer, en loop infinito. Cada grano tiene una "profundidad":
 // los cercanos son más grandes, más opacos y caen más rápido (parallax).
 function fallingBeans() {
   const { animate, utils } = anime;
-  const band = $(".news-band"), box = $(".beans");
-  const N = innerWidth < 700 ? 14 : 28, anims = [];
+  const foot = $(".foot"), box = $(".beans");
+  const H = () => foot.offsetHeight;
+  const N = innerWidth < 700 ? 24 : 48, anims = [];
 
   for (let i = 0; i < N; i++) {
     const b = document.createElement("span");
@@ -1310,24 +1247,28 @@ function fallingBeans() {
     box.appendChild(b);
 
     if (RM) {                                              // sin movimiento: granos quietos
-      utils.set(b, { y: utils.random(10, band.offsetHeight - 40), rotate: utils.random(-90, 90) });
+      utils.set(b, { y: utils.random(10, H() - 40), rotate: utils.random(-90, 90) });
       continue;
     }
-    const duration = utils.random(5600, 9000) / (.55 + depth * .65);
+    // velocidad en px/ms, así el footer alto no hace que caigan más lento
+    const speed = utils.random(45, 75) / 1000 * (.55 + depth * .65);
+    const duration = (H() + 80) / speed;
     const a = animate(b, {
-      y: { from: -60, to: () => band.offsetHeight + 20 },
-      x: { from: 0, to: () => utils.random(-50, 50) },     // leve deriva lateral
+      // `from` va como función a propósito: en cada loop refresh() vuelve a llamar las funciones,
+      // pero si `from` es un número fijo toma el valor actual del grano (el fondo) y el grano queda quieto abajo
+      y: { from: () => -60, to: () => H() + 20 },
+      x: { from: () => 0, to: () => utils.random(-50, 50) }, // leve deriva lateral
       rotate: { from: () => utils.random(-90, 90), to: () => utils.random(-600, 600) },
-      duration, ease: "linear", loop: true,
+      duration, ease: "linear", loop: true,                // loop: true = no termina nunca
       onLoop: self => self.refresh()                       // nuevos valores al azar en cada caída
     });
     a.seek(utils.random(0, duration));                     // arrancan a media caída, no todos arriba
     anims.push(a);
   }
 
-  // solo se animan mientras la banda está en pantalla
+  // fuera de pantalla se pausan (nadie los ve) y siguen donde iban al volver
   new IntersectionObserver(([e]) => anims.forEach(a => e.isIntersecting ? a.resume() : a.pause()))
-    .observe(band);
+    .observe(foot);
 }
 
 // "BRUMA" gigante: las letras suben al entrar y se ensanchan cerca del cursor

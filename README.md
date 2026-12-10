@@ -4,7 +4,7 @@ Landing page de una marca ficticia de café (BRUMA Tostadores) hecha para practi
 
 ## Cómo verla
 
-Abre `index.html` en el navegador. Necesita internet porque GSAP y las fuentes se cargan desde un CDN.
+Abre `index.html` en el navegador. Necesita internet porque GSAP, Leaflet, las fuentes y las teselas del mapa se cargan desde fuera.
 
 anime.js se carga desde `node_modules` (corre `npm install` una vez). Si esa carpeta no existe, la página lo trae del CDN de jsDelivr.
 
@@ -14,9 +14,9 @@ anime.js se carga desde `node_modules` (corre `npm install` una vez). Si esa car
 |---|---|
 | `gsap.timeline()`, `CustomEase` | Entrada del hero |
 | `SplitText` | Títulos por líneas, texto que aparece palabra por palabra, enlaces del menú |
-| `ScrambleTextPlugin` | Número de lote (tarjeta del próximo tueste), alturas, nombres de café |
-| `ScrollTrigger` (scrub, batch) | Foto de la niebla, galería del proceso, mapa |
-| `DrawSVGPlugin` | Curvas del mapa topográfico (datos reales de elevación), check del formulario |
+| `ScrambleTextPlugin` | Alturas, nombres de café |
+| `ScrollTrigger` (scrub, batch) | Foto de la niebla, galería del proceso, acercamiento del mapa |
+| `DrawSVGPlugin` | Check del formulario |
 | `Draggable` + `InertiaPlugin` | Slider de perfil de tueste |
 | `Flip` | Selectores de molienda y tamaño |
 | `MotionPathPlugin` | Bolsa que vuela al carrito |
@@ -32,7 +32,7 @@ anime.js solo anima elementos nuevos o envoltorios, para que ninguna propiedad t
 | `createAnimatable` | Botones del hero que se acercan al cursor (magnéticos) |
 | `createDraggable` + `spring` | Granos de café que se agarran y se lanzan en el escenario de la tienda |
 | keyframes + `utils.random` | Explosión de granos al agregar al pedido y al llegar al carrito |
-| `animate` con `loop` + `refresh()` | Granos que caen detrás de la suscripción, con profundidad (los cercanos caen más rápido) |
+| `animate` con `loop` + `refresh()` | Granos que caen sin parar por todo el footer (suscripción, enlaces y "BRUMA"), con profundidad (los cercanos caen más rápido) |
 | `splitText` + `onScroll` + `createAnimatable` | "BRUMA" gigante del footer: las letras suben al entrar y se ensanchan y engrosan cerca del cursor (ejes variables de Archivo) |
 
 El botón **Ver anotaciones** (abajo a la derecha) marca en la página qué API mueve cada parte: cobre para GSAP, magenta para anime.js.
@@ -41,7 +41,11 @@ Con "reducir movimiento" activado en el sistema, los efectos decorativos se desa
 
 ## Mapa topográfico
 
-Las curvas de nivel salen de elevación real: teselas [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (AWS Open Data, formato Terrarium, zoom 14) alrededor de **10.0983° N, 84.2120° O**, en la ladera sur del volcán Poás, Alajuela, Costa Rica (ubicación de Doka Estate según OpenStreetMap). El recorte mide unos 3,95 km de ancho, con curvas cada 10 m y maestras cada 50 m. La finca "El Cedral" sigue siendo ficticia.
+Es un mapa real e interactivo hecho con [Leaflet 1.9](https://leafletjs.com/) y teselas de [OpenTopoMap](https://opentopomap.org/) (datos de OpenStreetMap y SRTM, licencia CC-BY-SA). Tiene relieve sombreado, curvas de nivel, ríos, caminos y pueblos.
+
+El pin está en **10.0983° N, 84.2120° O**, en la ladera sur del volcán Poás, Alajuela, Costa Rica (ubicación de Doka Estate según OpenStreetMap). La finca "El Cedral" sigue siendo ficticia.
+
+Cuando el mapa entra en pantalla, `ScrollTrigger` dispara un `flyTo` de Leaflet del zoom 11 al 14 y después cae el pin. La rueda del mouse no hace zoom, para no atrapar el scroll de la página. En pantallas táctiles el mapa no se arrastra con un dedo; se usan los botones + y −.
 
 ## Fotos
 
